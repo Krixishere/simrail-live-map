@@ -21,7 +21,7 @@ interface TrainSearchProps {
  */
 export function TrainSearch({ trains, profiles, onSelect }: TrainSearchProps) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -31,14 +31,20 @@ export function TrainSearch({ trains, profiles, onSelect }: TrainSearchProps) {
     return trains.filter((tr) => tr.number.toLowerCase().includes(q)).slice(0, 40);
   }, [trains, query]);
 
+  // Closing always clears the query, so the next open starts fresh.
+  const setOpen = (next: boolean | ((current: boolean) => boolean)) => {
+    setOpenState((current) => {
+      const value = typeof next === 'function' ? next(current) : next;
+      if (!value) setQuery('');
+      return value;
+    });
+  };
+
   useEffect(() => {
-    if (open) {
-      // Let the popover mount before stealing focus.
-      const id = window.setTimeout(() => inputRef.current?.focus(), 10);
-      return () => window.clearTimeout(id);
-    }
-    setQuery('');
-    return undefined;
+    if (!open) return;
+    // Let the popover mount before stealing focus.
+    const id = window.setTimeout(() => inputRef.current?.focus(), 10);
+    return () => window.clearTimeout(id);
   }, [open]);
 
   const handlePick = (train: Train) => {

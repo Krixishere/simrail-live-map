@@ -133,8 +133,12 @@ export function useTrains(server: string | null) {
     const base = trainsQuery.data ?? [];
     if (base.length === 0) return [];
 
+    // The previous-positions ref is read here on purpose: it holds the last
+    // *rendered* frame (written in the effect below), which is exactly the
+    // baseline a heading should be measured from.
     const merged = positionsQuery.data
-      ? applyPositions(base, positionsQuery.data, previousPositions.current)
+      ? // eslint-disable-next-line react-hooks/refs
+        applyPositions(base, positionsQuery.data, previousPositions.current)
       : base;
 
     return merged.filter((train) => isValidPosition(train.position));
@@ -246,7 +250,16 @@ export function useTrainProgress(
     if (delay && train) delayHistoryRef.current.set(train.timetableIndex, delay);
   }, [delay, train]);
 
-  return { timetable, timetableLoading, delay, delayHistory: delayHistoryRef.current };
+  return {
+    timetable,
+    rawTimetable,
+    timetableLoading,
+    delay,
+    // A deliberately mutable, append-only log (see above): readers re-render
+    // with every poll anyway, and copying it into state would double renders.
+    // eslint-disable-next-line react-hooks/refs
+    delayHistory: delayHistoryRef.current,
+  };
 }
 
 /* -------------------------------------------------------------------------- */

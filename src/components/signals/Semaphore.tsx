@@ -96,6 +96,9 @@ const ASPECT_LAMPS: Record<SignalAspect, PositionState[]> = {
   // Both oranges together — a real PKP pattern (S9's "100 now, stop next"),
   // reused here as a distinct middle step between the 40 and 100 aspects.
   limit60: [DARK, { lit: true, color: 'orange' }, DARK, { lit: true, color: 'orange' }, DARK],
+  // 80 is a newer class with no cited pattern either — it shares the plain
+  // upper-orange look with 100 (the exact value is always shown as text).
+  limit80: [DARK, { lit: true, color: 'orange' }, DARK, DARK, DARK],
   // Position 2, the upper orange (next to green) — matches S7 "100 now, 100
   // still at the next signal", the plain no-preview 100 case.
   limit100: [DARK, { lit: true, color: 'orange' }, DARK, DARK, DARK],

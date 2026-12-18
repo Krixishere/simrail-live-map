@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { MapContainer, Marker, TileLayer, Tooltip, ZoomControl, useMap } from 'react-leaflet';
 import type { Map as LeafletMap } from 'leaflet';
 import './markers.css';
 
-import type { LatLng, Station, SteamProfile, Train } from '@/lib/simrail/types';
+import type { LatLng, RawTimetable, Station, SteamProfile, Train } from '@/lib/simrail/types';
 import {
   GAME_AREA_BOUNDS,
   MAP_DEFAULT_CENTER,
   MAP_DEFAULT_ZOOM,
   isValidPosition,
 } from '@/lib/simrail/geo';
+import { POLL_INTERVALS } from '@/lib/simrail/hooks';
 import { MAP_STYLES, type MapStyleId } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
 import { NON_PLAYABLE_STATIONS, REMOTE_STATIONS } from '@/lib/simrail/staticStations';
@@ -19,12 +20,17 @@ import {
   createNonPlayableStationIcon,
   createRemoteStationIcon,
   createStationIconCached,
-  createTrainIcon,
 } from './icons';
+import { TrainsLayer } from './TrainsLayer';
+import { TrainRouteLayer } from './TrainRouteLayer';
 
 /**
  * Leaflet map. Rendered client-only — Leaflet touches `window` at import time,
  * so the parent must load this via `next/dynamic` with `ssr: false`.
+ *
+ * The parent re-renders on every position poll, so everything here that
+ * doesn't depend on train positions is split into memoised layers: a poll
+ * then only reaches the train layer and (when a train is selected) its route.
  */
 
 export interface LiveMapProps {
@@ -37,11 +43,14 @@ export interface LiveMapProps {
   showBots: boolean;
   showNonPlayableStations: boolean;
   showRemoteStations: boolean;
+  showTrainRoute: boolean;
   /** OpenRailwayMap overlays — real-world data, independent of the SimRail layers above. */
   showRailwaySignals: boolean;
   showRailwaySpeed: boolean;
   mapStyle: MapStyleId;
   accent: string;
+  /** Timetable of the selected train, for drawing its route. */
+  selectedTimetable: RawTimetable | null;
   /** Recentres once when set; the parent clears it after the pan. */
   focusTarget: LatLng | null;
   /** Position the camera should stay locked to, refreshed every poll. */
@@ -49,6 +58,11 @@ export interface LiveMapProps {
   onSelectTrain: (train: Train) => void;
   onSelectStation: (station: Station) => void;
 }
+
+const OVERLAY_BOUNDS = GAME_AREA_BOUNDS.map((p) => [p.lat, p.lng]) as [
+  [number, number],
+  [number, number],
+];
 
 export default function LiveMap({
   trains,
@@ -60,10 +74,12 @@ export default function LiveMap({
   showBots,
   showNonPlayableStations,
   showRemoteStations,
+  showTrainRoute,
   showRailwaySignals,
   showRailwaySpeed,
   mapStyle,
   accent,
+  selectedTimetable,
   focusTarget,
   followTarget,
   onSelectTrain,
@@ -73,9 +89,24 @@ export default function LiveMap({
   const style = MAP_STYLES[mapStyle];
 
   const visibleTrains = useMemo(
-    () => (showBots ? trains : trains.filter((tr) => tr.isPlayer)),
-    [trains, showBots],
+    () =>
+      showBots ? trains : trains.filter((tr) => tr.isPlayer || tr.id === selectedTrainId),
+    [trains, showBots, selectedTrainId],
   );
+
+  const selectedTrain = useMemo(
+    () => (selectedTrainId ? (trains.find((tr) => tr.id === selectedTrainId) ?? null) : null),
+    [trains, selectedTrainId],
+  );
+
+  // Static lists can lag behind the game: when a post becomes playable it
+  // shows up live, so don't also draw it as a static stop underneath.
+  const liveStationNames = useMemo(
+    () => [...new Set(stations.map((s) => s.name.toLowerCase()))].sort().join('|'),
+    [stations],
+  );
+
+  const trainLabels = useMemo(() => ({ player: t.train.player, bot: t.train.bot }), [t]);
 
   return (
     <MapContainer
@@ -89,6 +120,7 @@ export default function LiveMap({
       attributionControl
     >
       <BasemapVars styleId={mapStyle} />
+      <SizeWatcher />
 
       {/* Keying by style id forces a clean swap instead of blending tile sets. */}
       <TileLayer
@@ -96,6 +128,9 @@ export default function LiveMap({
         url={style.url}
         attribution={style.attribution}
         maxZoom={19}
+        maxNativeZoom={style.maxNativeZoom}
+        updateWhenZooming={false}
+        keepBuffer={3}
       />
 
       {/* Styles like `openrailwaymap` layer a second, transparent tile set on
@@ -108,6 +143,8 @@ export default function LiveMap({
           url={style.overlayUrl}
           attribution={style.overlayAttribution}
           maxZoom={19}
+          maxNativeZoom={style.maxNativeZoom}
+          updateWhenZooming={false}
         />
       )}
 
@@ -122,31 +159,98 @@ export default function LiveMap({
       {showRailwaySignals && (
         <TileLayer
           url="https://{s}.tiles.openrailwaymap.org/signals/{z}/{x}/{y}.png"
-          opacity={1}
-          bounds={GAME_AREA_BOUNDS.map((p) => [p.lat, p.lng]) as [[number, number], [number, number]]}
+          bounds={OVERLAY_BOUNDS}
+          updateWhenZooming={false}
         />
       )}
       {showRailwaySpeed && (
         <TileLayer
           url="https://{s}.tiles.openrailwaymap.org/maxspeed/{z}/{x}/{y}.png"
-          opacity={1}
-          bounds={GAME_AREA_BOUNDS.map((p) => [p.lat, p.lng]) as [[number, number], [number, number]]}
+          bounds={OVERLAY_BOUNDS}
+          updateWhenZooming={false}
         />
       )}
 
       <ZoomControl position="bottomright" />
       <FocusController target={focusTarget} />
-      <FollowController target={followTarget} />
+      <FollowController target={followTarget} durationMs={POLL_INTERVALS.positions} />
 
-      {/* Static tiers the live API never reports: stops with no signal box,
-          and boxes staffed remotely from a different live post. */}
-      {showNonPlayableStations &&
-        NON_PLAYABLE_STATIONS.map((station) => (
+      <StaticStationsLayer
+        showNonPlayable={showNonPlayableStations}
+        showRemote={showRemoteStations}
+        lightBasemap={style.isLight}
+        liveStationNames={liveStationNames}
+        controlledFromLabel={t.station.controlledFrom}
+      />
+
+      {showStations && (
+        <StationsLayer
+          stations={stations}
+          profiles={profiles}
+          selectedStationId={selectedStationId}
+          lightBasemap={style.isLight}
+          playerLabel={t.station.playerDispatcher}
+          aiLabel={t.station.aiDispatcher}
+          onSelectStation={onSelectStation}
+        />
+      )}
+
+      {showTrainRoute && selectedTrain && (
+        <TrainRouteLayer
+          key={selectedTrain.id}
+          train={selectedTrain}
+          timetable={selectedTimetable}
+          accent={accent}
+          lightBasemap={style.isLight}
+        />
+      )}
+
+      <TrainsLayer
+        trains={visibleTrains}
+        profiles={profiles}
+        selectedTrainId={selectedTrainId}
+        accent={accent}
+        lightBasemap={style.isLight}
+        moveDurationMs={POLL_INTERVALS.positions}
+        labels={trainLabels}
+        onSelectTrain={onSelectTrain}
+      />
+    </MapContainer>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Station layers                                                            */
+/* -------------------------------------------------------------------------- */
+
+/** Static tiers the live API never reports: stops with no signal box, and
+ *  boxes staffed remotely from a different live post. */
+const StaticStationsLayer = memo(function StaticStationsLayer({
+  showNonPlayable,
+  showRemote,
+  lightBasemap,
+  liveStationNames,
+  controlledFromLabel,
+}: {
+  showNonPlayable: boolean;
+  showRemote: boolean;
+  lightBasemap: boolean;
+  /** `|`-joined, so the memo compares by value rather than array identity. */
+  liveStationNames: string;
+  controlledFromLabel: string;
+}) {
+  const live = useMemo(() => new Set(liveStationNames.split('|')), [liveStationNames]);
+
+  return (
+    <>
+      {showNonPlayable &&
+        NON_PLAYABLE_STATIONS.filter((s) => !live.has(s.name.toLowerCase())).map((station) => (
           <Marker
             key={`np:${station.name}`}
             position={[station.position.lat, station.position.lng]}
-            icon={createNonPlayableStationIcon(style.isLight)}
+            icon={createNonPlayableStationIcon(lightBasemap)}
             zIndexOffset={20}
+            keyboard={false}
           >
             <Tooltip direction="top" offset={[0, -6]} className="srm-tooltip" opacity={1}>
               {station.name}
@@ -154,84 +258,104 @@ export default function LiveMap({
           </Marker>
         ))}
 
-      {showRemoteStations &&
-        REMOTE_STATIONS.map((station) => (
+      {showRemote &&
+        REMOTE_STATIONS.filter((s) => !live.has(s.name.toLowerCase())).map((station) => (
           <Marker
             key={`remote:${station.name}`}
             position={[station.position.lat, station.position.lng]}
-            icon={createRemoteStationIcon(style.isLight)}
+            icon={createRemoteStationIcon(lightBasemap)}
             zIndexOffset={200}
+            keyboard={false}
           >
             <Tooltip direction="top" offset={[0, -10]} className="srm-tooltip" opacity={1}>
               <div className="flex flex-col gap-0.5">
                 <span className="font-medium">{station.name}</span>
                 <span className="opacity-65">
-                  {t.station.controlledFrom} {station.controlledFrom}
+                  {controlledFromLabel} {station.controlledFrom}
                 </span>
               </div>
             </Tooltip>
           </Marker>
         ))}
+    </>
+  );
+});
 
-      {showStations &&
-        stations.map((station) => (
-          <Marker
-            key={station.id}
-            position={[station.position.lat, station.position.lng]}
-            icon={createStationIconCached(station, {
-              isSelected: station.id === selectedStationId,
-              avatarUrl: station.dispatcherSteamId
-                ? profiles.get(station.dispatcherSteamId)?.avatar
-                : null,
-              lightBasemap: style.isLight,
-            })}
-            zIndexOffset={300}
-            eventHandlers={{ click: () => onSelectStation(station) }}
-          >
-            <Tooltip direction="top" offset={[0, -14]} className="srm-tooltip" opacity={1}>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-medium">{station.name}</span>
-                <span className="opacity-65">
-                  {station.isPlayerDispatched
-                    ? t.station.playerDispatcher
-                    : t.station.aiDispatcher}
-                </span>
-              </div>
-            </Tooltip>
-          </Marker>
-        ))}
+const StationsLayer = memo(function StationsLayer({
+  stations,
+  profiles,
+  selectedStationId,
+  lightBasemap,
+  playerLabel,
+  aiLabel,
+  onSelectStation,
+}: {
+  stations: Station[];
+  profiles: Map<string, SteamProfile>;
+  selectedStationId: string | null;
+  lightBasemap: boolean;
+  playerLabel: string;
+  aiLabel: string;
+  onSelectStation: (station: Station) => void;
+}) {
+  // Stable per-station handlers: a fresh `eventHandlers` object each render
+  // makes react-leaflet unbind and rebind the listener every poll. Handlers
+  // read the latest props through a ref at click time, never during render.
+  const latest = useRef({ stations, onSelectStation });
+  useEffect(() => {
+    latest.current = { stations, onSelectStation };
+  });
+  const idsKey = stations.map((s) => s.id).join('|');
+  const handlers = useMemo(
+    () =>
+      new Map(
+        idsKey.split('|').map((id) => [
+          id,
+          {
+            click: () => {
+              const station = latest.current.stations.find((s) => s.id === id);
+              if (station) latest.current.onSelectStation(station);
+            },
+          },
+        ]),
+      ),
+    [idsKey],
+  );
 
-      {visibleTrains.map((train) => (
+  return (
+    <>
+      {stations.map((station) => (
         <Marker
-          key={train.id}
-          position={[train.position.lat, train.position.lng]}
-          icon={createTrainIcon(train, {
-            isSelected: train.id === selectedTrainId,
-            avatarUrl: train.driverSteamId ? profiles.get(train.driverSteamId)?.avatar : null,
-            accent,
-            lightBasemap: style.isLight,
+          key={station.id}
+          position={[station.position.lat, station.position.lng]}
+          icon={createStationIconCached(station, {
+            isSelected: station.id === selectedStationId,
+            avatarUrl: station.dispatcherSteamId
+              ? profiles.get(station.dispatcherSteamId)?.avatar
+              : null,
+            lightBasemap,
           })}
-          zIndexOffset={train.isPlayer ? 700 : 500}
-          eventHandlers={{ click: () => onSelectTrain(train) }}
+          zIndexOffset={300}
+          eventHandlers={handlers.get(station.id)}
+          keyboard={false}
         >
-          <Tooltip direction="top" offset={[0, -20]} className="srm-tooltip" opacity={1}>
+          <Tooltip direction="top" offset={[0, -14]} className="srm-tooltip" opacity={1}>
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium">
-                {train.number} · {train.name}
-              </span>
+              <span className="font-medium">{station.name}</span>
               <span className="opacity-65">
-                {train.startStation} → {train.endStation}
-              </span>
-              <span className="opacity-65">
-                {train.velocity} km/h · {train.isPlayer ? t.train.player : t.train.bot}
+                {station.isPlayerDispatched ? playerLabel : aiLabel}
               </span>
             </div>
           </Tooltip>
         </Marker>
       ))}
-    </MapContainer>
+    </>
   );
-}
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Controllers                                                               */
+/* -------------------------------------------------------------------------- */
 
 /** Pushes basemap background and tile filter into CSS custom properties. */
 function BasemapVars({ styleId }: { styleId: MapStyleId }) {
@@ -247,17 +371,44 @@ function BasemapVars({ styleId }: { styleId: MapStyleId }) {
   return null;
 }
 
+/**
+ * Leaflet only listens for *window* resizes. Opening a side panel shrinks the
+ * map's container without one, which left Leaflet working with stale
+ * dimensions: tiles missing along the edge and `panTo`/`flyTo` centring on the
+ * old, wider viewport (so a followed train sat off-centre, under the panel).
+ */
+function SizeWatcher() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    let raf = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      // Keep the geographic centre fixed, so a selected/followed train stays
+      // in the middle of the map while the panel slides in beside it.
+      raf = requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    });
+    observer.observe(container);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [map]);
+
+  return null;
+}
+
 /** Flies to a one-shot target when the parent asks for it. */
 function FocusController({ target }: { target: LatLng | null }) {
   const map: LeafletMap = useMap();
-  const lastTarget = useRef<string | null>(null);
+  const lastTarget = useRef<LatLng | null>(null);
 
   useEffect(() => {
-    if (!target || !isValidPosition(target)) return;
-
-    const key = `${target.lat.toFixed(5)},${target.lng.toFixed(5)}`;
-    if (key === lastTarget.current) return;
-    lastTarget.current = key;
+    // Compared by identity: the parent creates a new object per request, so
+    // clicking the same train twice (after panning away) still re-centres.
+    if (!target || !isValidPosition(target) || target === lastTarget.current) return;
+    lastTarget.current = target;
 
     map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 12), {
       duration: 0.9,
@@ -271,21 +422,26 @@ function FocusController({ target }: { target: LatLng | null }) {
 /**
  * Keeps the camera locked to a moving train.
  *
- * `panTo` with a duration matched to the poll interval turns the 3-second
- * position steps into continuous motion. Any manual drag or zoom by the user is
- * respected: we skip the next pan so the map does not fight the pointer.
+ * Pans linearly over one poll interval — the same duration and easing as the
+ * train marker's own glide in `TrainsLayer` — so the followed train stays
+ * put in the middle of the screen instead of drifting off and snapping back.
+ * Any manual drag or zoom by the user is respected: we skip pans for a short
+ * grace period so the map does not fight the pointer.
  */
-function FollowController({ target }: { target: LatLng | null }) {
+function FollowController({ target, durationMs }: { target: LatLng | null; durationMs: number }) {
   const map: LeafletMap = useMap();
   const userInteracting = useRef(false);
 
   useEffect(() => {
+    let timeout = 0;
     const onDown = () => {
       userInteracting.current = true;
+      window.clearTimeout(timeout);
     };
     const onUp = () => {
+      window.clearTimeout(timeout);
       // Short grace period so momentum scrolling isn't cut off by a pan.
-      window.setTimeout(() => {
+      timeout = window.setTimeout(() => {
         userInteracting.current = false;
       }, 2_000);
     };
@@ -296,6 +452,7 @@ function FollowController({ target }: { target: LatLng | null }) {
     map.on('zoomend', onUp);
 
     return () => {
+      window.clearTimeout(timeout);
       map.off('dragstart', onDown);
       map.off('zoomstart', onDown);
       map.off('dragend', onUp);
@@ -308,11 +465,12 @@ function FollowController({ target }: { target: LatLng | null }) {
 
     map.panTo([target.lat, target.lng], {
       animate: true,
-      duration: 1.2,
-      easeLinearity: 0.5,
+      duration: durationMs / 1_000,
+      // 1 = linear, matching the marker's `transition-timing-function`.
+      easeLinearity: 1,
       noMoveStart: true,
     });
-  }, [target, map]);
+  }, [target, map, durationMs]);
 
   return null;
 }

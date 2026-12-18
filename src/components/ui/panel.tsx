@@ -27,20 +27,58 @@ interface SidePanelProps {
   label: string;
 }
 
+const MOBILE_QUERY = '(max-width: 639px)';
+
+function subscribeMobile(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** Phone-width layout, read straight from the media query (SSR: desktop). */
+function useIsMobile(): boolean {
+  return React.useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  );
+}
+
 export function SidePanel({ open, onClose, children, label }: SidePanelProps) {
+  // On a phone a 27rem side column is the whole screen: the map (and the
+  // selected train's route on it) disappeared entirely and the map's header
+  // controls wrapped down over the panel. There the panel becomes a bottom
+  // sheet instead, and the map keeps the top of the screen. The parent's flex
+  // container switches to a column at the same breakpoint.
+  const isMobile = useIsMobile();
+  const size = isMobile ? 'var(--panel-height)' : 'var(--panel-width)';
+  const axis = isMobile ? 'height' : 'width';
+
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {open && (
         <motion.aside
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width: 'var(--panel-width)', opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
+          key={axis}
+          initial={{ [axis]: 0, opacity: 0 }}
+          animate={{ [axis]: size, opacity: 1 }}
+          exit={{ [axis]: 0, opacity: 0 }}
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="relative h-full shrink-0 overflow-hidden border-l border-border bg-card"
-          style={{ ['--panel-width' as string]: 'min(27rem, 100vw)' }}
+          className={cn(
+            'relative shrink-0 overflow-hidden bg-card',
+            isMobile ? 'w-full border-t border-border' : 'h-full border-l border-border',
+          )}
+          style={{
+            ['--panel-width' as string]: 'min(27rem, 100vw)',
+            ['--panel-height' as string]: '58dvh',
+          }}
           aria-label={label}
         >
-          <div className="flex h-full w-[min(27rem,100vw)] flex-col">
+          <div
+            className={cn(
+              'flex flex-col',
+              isMobile ? 'h-[58dvh] w-full' : 'h-full w-[min(27rem,100vw)]',
+            )}
+          >
             <button
               type="button"
               onClick={onClose}

@@ -197,7 +197,7 @@ export interface TrainSignalRef {
 /**
  * Signal aspect, derived from the speed a train's next signal indicates to it.
  *
- * The thresholds (0, 40, 50, 60, 100, 130, and the 32767 "line speed" sentinel)
+ * The thresholds (0, 40, 50, 60, 80, 100, 130, and the 32767 "line speed" sentinel)
  * are the standard PKP speed-restriction classes, not an invented scale — see
  * `aspectFromSpeed` in `signals.ts` for the exact breakpoints.
  */
@@ -206,6 +206,7 @@ export type SignalAspect =
   | 'limit40'
   | 'limit50'
   | 'limit60'
+  | 'limit80'
   | 'limit100'
   | 'limit130'
   | 'clear' // 32767 sentinel — line speed, no restriction

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Gauge, Route } from 'lucide-react';
@@ -49,20 +49,22 @@ export function TrainLiveView({ serverCode, trainNumber }: TrainLiveViewProps) {
 
   const { profiles } = useSteamProfiles([train?.driverSteamId]);
   const driver = train?.driverSteamId ? profiles.get(train.driverSteamId) : undefined;
-  const { delay } = useTrainProgress(serverCode, train, getGameTime);
+  const { delay, rawTimetable } = useTrainProgress(serverCode, train, getGameTime);
 
   // Locked onto the train the moment it's first seen — after that the map
   // just follows; there's nothing else on screen to navigate away to.
+  // Adjusting state while rendering (not in an effect) is React's own pattern
+  // for state derived from a prop's first appearance — no extra render pass.
   const [focusTarget, setFocusTarget] = useState<LatLng | null>(null);
-  useEffect(() => {
-    if (train && !focusTarget) setFocusTarget({ ...train.position });
-  }, [train, focusTarget]);
+  if (train && !focusTarget) setFocusTarget({ ...train.position });
+
+  const singleTrain = useMemo(() => (train ? [train] : []), [train]);
 
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-background md:flex-row">
       <div className="relative min-h-0 flex-1">
         <LiveMap
-          trains={train ? [train] : []}
+          trains={singleTrain}
           stations={NO_STATIONS}
           profiles={profiles}
           selectedTrainId={train?.id ?? null}
@@ -71,6 +73,8 @@ export function TrainLiveView({ serverCode, trainNumber }: TrainLiveViewProps) {
           showBots
           showNonPlayableStations={false}
           showRemoteStations={false}
+          showTrainRoute
+          selectedTimetable={rawTimetable}
           showRailwaySignals={false}
           showRailwaySpeed={false}
           mapStyle={mapStyle}
