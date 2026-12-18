@@ -48,6 +48,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
+    // Reading browser-only storage after hydration is the point of this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocaleState(stored && isLocale(stored) ? stored : detectLocale());
   }, []);
 

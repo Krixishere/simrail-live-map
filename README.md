@@ -1,7 +1,7 @@
 # SimRail Live Map
 
 Real-time map, timetables and signal tracking for **SimRail — The Railway Simulator**.
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind · Leaflet · Cloudflare Workers.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind · Leaflet · Cloudflare Workers.
 
 **License: [AGPL-3.0-or-later](LICENSE).** This project vendors real rolling-stock
 photos/specs, real signal positions, and static station data from
@@ -39,7 +39,7 @@ src/
 │   ├── MapChrome.tsx          Header stats, layer toggles (incl. OSM overlay), legend, error banner
 │   ├── SettingsMenu.tsx       Theme, basemap, accent, language
 │   ├── LanguagePicker.tsx
-│   ├── map/                   Leaflet map + DivIcon markers (+ markers.css)
+│   ├── map/                   Leaflet map, imperative train layer, route layer (+ markers.css)
 │   ├── panels/                Train and station detail Sheets
 │   ├── signals/               SVG semaphore
 │   ├── vehicles/              Real photo when available, generated illustration otherwise
@@ -59,7 +59,8 @@ src/
         ├── staticSignals.ts   Vendored real signal positions
         ├── staticStations.ts  Vendored non-playable/remote station lists
         ├── geo.ts             Bearings, projection, distance
-        └── data/              The four vendored JSON datasets — see below
+        ├── route.ts           Selected train's route along real track geometry
+        └── data/              The five vendored JSON datasets — see below
 ```
 
 ### Rolling stock: real photos and specs where they exist
@@ -72,10 +73,10 @@ there is no image source to fetch for trains from SimRail itself.
 `lib/simrail/data/railcars.json` is vendored from
 [`simrail/map-v2`](https://github.com/simrail/map-v2) (AGPL-3.0) — 131 real
 per-unit specs (producer, years of production, tare weight, length, max speed,
-required DLC), 90 of which also have a photo. `vehicles.ts` joins a train's
+required DLC), 110 of which also have a photo. `vehicles.ts` joins a train's
 `Vehicles[]` entry to this table by its exact `family/type` string; when a
 match exists, `VehicleArt` renders the real photo (resized to 480px wide,
-converted to WebP — the originals were ~1.7 MB PNGs, ~150 MB for all 90) with
+converted to WebP — the originals were ~1.7 MB PNGs, ~190 MB for all 110) with
 a graceful fallback to the generated silhouette on load failure. Wagons (none
 of the 42 in the table have a photo) and anything not in the table — new DLC
 content, mainly — always get the generated silhouette.
@@ -101,11 +102,11 @@ cannot be turned into an open relay.
 
 | Resource     | Upstream                                    | Edge TTL | Client poll |
 | ------------ | ------------------------------------------- | -------- | ----------- |
-| `servers`    | `panel:8084/servers-open`                   | 60 s     | 120 s       |
-| `stations`   | `panel:8084/stations-open`                  | 20 s     | 30 s        |
-| `trains`     | `panel:8084/trains-open`                    | 5 s      | 15 s        |
-| `positions`  | `panel:8084/train-positions-open`           | 2 s      | 3 s         |
-| `time`       | `api1:8082/api/getTime`                     | 5 s      | 10 s        |
+| `servers`    | `panel:8084/servers-open`                   | 60 s     | 180 s       |
+| `stations`   | `panel:8084/stations-open`                  | 40 s     | 45 s        |
+| `trains`     | `panel:8084/trains-open`                    | 15 s     | 20 s        |
+| `positions`  | `panel:8084/train-positions-open`           | 5 s      | 6 s         |
+| `time`       | `api1:8082/api/getTime`                     | 15 s     | 20 s        |
 | `timezone`   | `api1:8082/api/getTimeZone`                 | 600 s    | —           |
 | `timetable`  | `api1:8082/api/getAllTimetables`            | 300 s    | on demand   |
 
@@ -115,6 +116,33 @@ cannot be turned into an open relay.
 `/train-positions-open` returns four fields per train and is safe to poll every
 few seconds. The hook polls both at different rates and folds positions onto the
 metadata by `id`, so movement stays smooth without re-downloading everything.
+
+### Smooth movement
+
+Train markers are not React `<Marker>`s. `components/map/TrainsLayer.tsx`
+keeps one long-lived DOM node per train and, on each poll, only updates what
+changed (speed text, a class, the heading pointer's rotation). Movement between
+two position samples is a linear CSS `transform` transition lasting one poll
+interval, run by the compositor; it is switched off around zooms so Leaflet's
+own repositioning isn't animated, and a jump of more than 2.5 km snaps instead
+of gliding. When following a train, the camera pans with the same duration and
+easing, so the train stays centred.
+
+Measured on the same simulated 120-train server with 4× CPU throttling, over
+20 s: main-thread blocking time went from ~950 ms to ~150–270 ms, and the
+~2,200 marker DOM nodes the old version recreated were cut to zero.
+
+### Selected train route
+
+Selecting a train draws its route: the part already covered dimmed, the part
+ahead in the accent colour with direction chevrons, and a marker at the
+destination. The geometry comes from `data/rail-routes.json` (from
+`simrail/map-v2`): each timetable point is matched by name, and consecutive
+points are joined with the real track polyline between them. The file is
+loaded lazily on first selection. Sections that exist but aren't playable are
+dashed; pairs with no known geometry fall back to a dotted straight line. When
+nothing can be resolved, a short ray along the train's heading still shows
+which way it is going. It can be switched off under *Layers*.
 
 ---
 
@@ -188,8 +216,9 @@ it's worth being precise about the boundary between fact and interpretation.
 it, the *distance* to it, and the *speed it indicates* (`SignalInFrontSpeed`).
 
 **Derived, but verified:** that speed reliably falls into one of the standard
-PKP restriction classes — **0** (stop), **40**, **50**, **60**, **100**,
-**130** km/h, or the **32767** sentinel meaning line speed. `aspectFromSpeed`
+PKP restriction classes — **0** (stop), **40**, **50**, **60**, **80**, **100**,
+**130** km/h, or the **32767** sentinel meaning line speed (80 arrived as its
+own class in a 2026 game update). `aspectFromSpeed`
 in `lib/simrail/signals.ts` buckets on exactly these breakpoints (50 gets its
 own exact-match branch, since it's a distinct class from "anything up to 60").
 This was cross-checked against `simrail/map-v2`'s independent implementation of
@@ -223,12 +252,9 @@ exhaustive: mainline block signal names (`L447_207`) matched reliably in
 testing, but many station-internal names (`3475_Rc_B`) didn't, likely because
 the table predates some in-game content.
 
-The rest of the 920 — every signal no train currently reports — is also drawn,
-dimmed, so the block-signal topology has a presence even where nothing is
-running (`unobservedSignals` in `signals.ts`).
-
-The in-app legend states all of this too, in miniature, so users aren't misled
-by a confident-looking graphic.
+The map itself no longer draws a signal layer; each train's next signal is
+shown in its side panel (semaphore, indicated speed, distance). `deriveSignals`
+is kept for a future map layer.
 
 ### Stations: three tiers, only one of them live
 
@@ -237,11 +263,13 @@ tiers exist in-game and the live API says nothing about either:
 
 - **Non-playable stops** — on the network, but with no signal box a player can
   take at all. Vendored as `data/non-playable-stations.json` (51 entries),
-  drawn as a quiet hollow square with no dispatcher of any kind.
+  drawn as a quiet hollow square with no dispatcher of any kind (62 entries,
+  including the Łódź DLC area).
 - **Remotely-dispatched posts** — a signal box physically staffed from a
-  *different*, playable post. Vendored as `data/remote-stations.json` (8
-  entries); each one's `id` field is the name of the live post controlling it,
-  which is looked up and shown as "Controlled from: {post}" in its tooltip.
+  *different*, playable post. Vendored as `data/remote-stations.json` (22
+  entries); each one's `id` field is the name of the live post controlling it
+  (`A&B` when two posts share it), shown as "Controlled from: {post}" in its
+  tooltip.
 
 Both are static lists, off the live API entirely, from `simrail/map-v2`
 (AGPL-3.0) via `staticStations.ts`.
@@ -266,6 +294,13 @@ render agree and hydration stays clean.
 - **Basemap** — dark, light, Voyager or terrain. Deliberately *not* tied to the
   UI theme: a light map with dark chrome is a legitimate daytime choice.
 - **Accent** — six presets plus a native colour input for anything custom.
+
+### Basemaps
+
+All basemaps are keyless: Esri Canvas (dark/light, plus its label layer), the
+standard OpenStreetMap tiles, OpenTopoMap and Esri World Imagery. CARTO's
+`basemaps.cartocdn.com`, used previously, began serving an "API KEY REQUIRED"
+watermark to keyless requests and was dropped.
 
 ### Real-world overlay (OpenRailwayMap)
 
@@ -331,11 +366,12 @@ It was both a reference and, for four static datasets, a direct source:
 
 | Vendored as                              | What it is                                            | Source file(s)                          |
 | ----------------------------------------- | ------------------------------------------------------ | ---------------------------------------- |
-| `lib/simrail/data/railcars.json`          | 131 real per-unit specs (producer, weight, length, max speed, required DLC) | `packages/map/components/railcars.json` |
-| `public/trains/*.webp`                    | 90 real vehicle photos (resized 480px, converted to WebP from the ~150 MB of original PNGs) | `packages/map/public/trains/*.png` |
+| `lib/simrail/data/railcars.json`          | 151 real per-unit specs (producer, weight, length, max speed, required DLC) | `packages/map/components/railcars.json` |
+| `public/trains/*.webp`                    | 110 real vehicle photos (resized 480px, converted to WebP from the ~190 MB of original PNGs) | `packages/map/public/trains/*.png` |
 | `lib/simrail/data/signals.json`           | 920 real signal positions                              | `packages/map/components/signals.json`  |
-| `lib/simrail/data/non-playable-stations.json` | 51 stops with no signal box                        | `packages/map/components/stations.json` |
-| `lib/simrail/data/remote-stations.json`   | 8 remotely-staffed posts                                | `packages/map/components/stationsRemote.json` |
+| `lib/simrail/data/non-playable-stations.json` | 62 stops with no signal box                        | `packages/map/components/stations.json` |
+| `lib/simrail/data/remote-stations.json`   | 22 remotely-staffed posts                               | `packages/map/components/stationsRemote.json` |
+| `lib/simrail/data/rail-routes.json`       | Track geometry between ~270 timetable points (route line) | `packages/map/components/railData.json` |
 
 Independently re-implemented rather than copied: the real-world PKP speed
 classes and brake-regime letters (facts, not `map-v2`'s particular code), the
@@ -359,9 +395,9 @@ app keeps working with reduced accuracy rather than breaking.
 
 ## Attribution
 
-Game data © SimRail. Basemap © OpenStreetMap contributors, © CARTO.
+Game data © SimRail. Basemaps © Esri, © OpenStreetMap contributors, © OpenTopoMap.
 Real-world rail overlay © OpenStreetMap contributors, via OpenRailwayMap.
-Vehicle photos, per-unit specs, real signal positions, and non-playable/remote
-station lists via [`simrail/map-v2`](https://github.com/simrail/map-v2)
+Vehicle photos, per-unit specs, real signal positions, non-playable/remote
+station lists and route track geometry via [`simrail/map-v2`](https://github.com/simrail/map-v2)
 (AGPL-3.0) — see the table above for exactly which files.
 This is an unofficial community project, not affiliated with SimRail.

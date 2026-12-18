@@ -15,7 +15,7 @@ export const VMAX_SENTINEL = 32767;
  *
  * The public API does not expose lamp states, only the speed the next signal
  * indicates to the approaching train. The breakpoints below are the standard
- * PKP speed-restriction classes (40 / 50 / 60 / 100 / 130 km/h) rather than an
+ * PKP speed-restriction classes (40 / 50 / 60 / 80 / 100 / 130 km/h) rather than an
  * invented scale — 50 gets its own exact-match branch because it is a distinct
  * operational class from "anything up to 60", not a rounding of it. Values
  * that don't land on a known class (rare, and above 130) fall back to
@@ -28,6 +28,8 @@ export function aspectFromSpeed(rawSpeed: number | null | undefined): SignalAspe
   if (rawSpeed <= 40) return 'limit40';
   if (rawSpeed === 50) return 'limit50';
   if (rawSpeed <= 60) return 'limit60';
+  // 80 km/h appeared as its own signalled class in a 2026 game update.
+  if (rawSpeed === 80) return 'limit80';
   if (rawSpeed <= 100) return 'limit100';
   if (rawSpeed <= 130) return 'limit130';
   return 'unknown';
@@ -39,10 +41,11 @@ export const ASPECT_SEVERITY: Record<SignalAspect, number> = {
   limit40: 1,
   limit50: 2,
   limit60: 3,
-  limit100: 4,
-  limit130: 5,
-  clear: 6,
-  unknown: 7,
+  limit80: 4,
+  limit100: 5,
+  limit130: 6,
+  clear: 7,
+  unknown: 8,
 };
 
 export function speedLimitFromRaw(rawSpeed: number | null | undefined): number | null {
@@ -60,6 +63,7 @@ export const ASPECT_META: Record<SignalAspect, { label: string; color: string }>
   clear: { label: 'Clear', color: '#22c55e' },
   limit130: { label: '130 km/h', color: '#a3e635' },
   limit100: { label: '100 km/h', color: '#84cc16' },
+  limit80: { label: '80 km/h', color: '#c5c90f' },
   limit60: { label: '60 km/h', color: '#eab308' },
   limit50: { label: '50 km/h', color: '#f59e0b' },
   limit40: { label: '40 km/h', color: '#f97316' },
@@ -76,6 +80,7 @@ export function aspectText(
     clear: [t.signal.clear, t.signal.clearDesc],
     limit130: [t.signal.limit130, t.signal.limit130Desc],
     limit100: [t.signal.limit100, t.signal.limit100Desc],
+    limit80: [t.signal.limit80, t.signal.limit80Desc],
     limit60: [t.signal.limit60, t.signal.limit60Desc],
     limit50: [t.signal.limit50, t.signal.limit50Desc],
     limit40: [t.signal.limit40, t.signal.limit40Desc],

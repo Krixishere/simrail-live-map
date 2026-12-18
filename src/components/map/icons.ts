@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import type { Station, Train } from '@/lib/simrail/types';
+import type { Station } from '@/lib/simrail/types';
 import { hashHue } from '@/lib/utils';
 
 /**
@@ -10,7 +10,7 @@ import { hashHue } from '@/lib/utils';
  * and station names are user-influenced content.
  */
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -20,7 +20,7 @@ function escapeHtml(value: string): string {
 }
 
 /** Only allow avatar URLs we expect, so a hostile value can't inject a scheme. */
-function safeImageUrl(url: string | null | undefined): string | null {
+export function safeImageUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   try {
     const parsed = new URL(url);
@@ -44,7 +44,7 @@ function safeImageUrl(url: string | null | undefined): string | null {
  * Bots have no profile to show, so each one gets a stable generated avatar
  * derived from its train number — same train, same face, every session.
  */
-function botAvatarSvg(seed: string): string {
+export function botAvatarSvg(seed: string): string {
   const hue = hashHue(seed);
   const eye = `hsl(${hue}, 85%, 72%)`;
   const shell = `hsl(${hue}, 30%, 26%)`;
@@ -63,52 +63,7 @@ function botAvatarSvg(seed: string): string {
   `;
 }
 
-export interface TrainIconOptions {
-  isSelected: boolean;
-  /** Steam avatar for the driver, when one could be resolved. */
-  avatarUrl?: string | null;
-  accent: string;
-  /** Dark outlines read better on a light basemap. */
-  lightBasemap: boolean;
-}
-
-export function createTrainIcon(train: Train, options: TrainIconOptions): L.DivIcon {
-  const { isSelected, accent, lightBasemap } = options;
-  const avatar = safeImageUrl(options.avatarUrl);
-
-  // Trains stay small so the map reads as a network overview; stations (below)
-  // are sized up in comparison since there are far fewer of them per screen.
-  const size = train.isPlayer ? 26 : 20;
-  const ringColor = train.isPlayer ? accent : lightBasemap ? '#52525b' : '#a1a1aa';
-  const moving = train.velocity > 1;
-
-  // Heading survives the switch away from arrow icons as a pointer on the ring,
-  // so direction of travel is still readable at a glance.
-  const pointer =
-    train.bearing !== null
-      ? `<span class="srm-train__pointer" style="transform: rotate(${train.bearing}deg)"></span>`
-      : '';
-
-  const face = avatar
-    ? `<img src="${escapeHtml(avatar)}" alt="" loading="lazy" decoding="async" />`
-    : botAvatarSvg(train.number);
-
-  return L.divIcon({
-    html: `
-      <div class="srm-train ${isSelected ? 'is-selected' : ''} ${train.isPlayer ? 'is-player' : 'is-bot'}"
-           style="--ring:${ringColor};--size:${size}px">
-        ${isSelected ? '<span class="srm-train__halo"></span>' : ''}
-        ${pointer}
-        <span class="srm-train__avatar">${face}</span>
-        <span class="srm-train__label">${escapeHtml(train.number)}</span>
-        ${moving ? `<span class="srm-train__speed">${train.velocity}</span>` : ''}
-      </div>
-    `,
-    className: 'srm-marker',
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-  });
-}
+/* Train markers are built and updated in place by `TrainsLayer.tsx`. */
 
 /* -------------------------------------------------------------------------- */
 /*  Stations                                                                  */
@@ -178,7 +133,23 @@ export function createStationIcon(station: Station, options: StationIconOptions)
  * the live API (which never reports these). Deliberately the quietest marker
  * on the map: it exists for context, not for interaction.
  */
+const staticIconCache = new Map<string, L.DivIcon>();
+
+/** Static markers are identical per basemap brightness — build each once. */
+function cachedStatic(key: string, build: () => L.DivIcon): L.DivIcon {
+  let icon = staticIconCache.get(key);
+  if (!icon) {
+    icon = build();
+    staticIconCache.set(key, icon);
+  }
+  return icon;
+}
+
 export function createNonPlayableStationIcon(lightBasemap: boolean): L.DivIcon {
+  return cachedStatic(`np|${lightBasemap}`, () => buildNonPlayableStationIcon(lightBasemap));
+}
+
+function buildNonPlayableStationIcon(lightBasemap: boolean): L.DivIcon {
   const size = 12;
   return L.divIcon({
     html: `<div class="srm-station-static ${lightBasemap ? 'on-light' : ''}" style="--size:${size}px"></div>`,
@@ -190,6 +161,10 @@ export function createNonPlayableStationIcon(lightBasemap: boolean): L.DivIcon {
 
 /** A signal box physically staffed from a different, live dispatch post. */
 export function createRemoteStationIcon(lightBasemap: boolean): L.DivIcon {
+  return cachedStatic(`remote|${lightBasemap}`, () => buildRemoteStationIcon(lightBasemap));
+}
+
+function buildRemoteStationIcon(lightBasemap: boolean): L.DivIcon {
   const size = 18;
   return L.divIcon({
     html: `

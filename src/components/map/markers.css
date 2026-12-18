@@ -90,11 +90,26 @@
 }
 
 .srm-train__halo {
+  display: none;
   position: absolute;
   inset: -6px;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.16);
   animation: srm-halo 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.srm-train.is-selected .srm-train__halo {
+  display: block;
+}
+
+/*
+ * Movement between two position samples: one linear glide per poll interval,
+ * run by the compositor. `TrainsLayer` removes the container class around
+ * zooms so Leaflet's own repositioning isn't animated.
+ */
+.srm-animate-moves .leaflet-marker-icon.srm-marker--train,
+.srm-animate-moves .srm-tooltip--train {
+  transition: transform var(--srm-move-ms, 6000ms) linear;
 }
 
 @keyframes srm-halo {
@@ -117,14 +132,13 @@
   z-index: 3;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgb(9 9 11 / 0.85);
+  background: rgb(9 9 11 / 0.9);
   border: 1px solid rgb(255 255 255 / 0.08);
   color: rgb(244 244 245);
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
-  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 
@@ -300,3 +314,33 @@
   background: rgb(255 255 255 / 0.9);
 }
 
+
+/* -------------------------------------------------------------------------- */
+/*  Selected train route                                                      */
+/* -------------------------------------------------------------------------- */
+
+.srm-route-arrow {
+  background: transparent !important;
+  border: none !important;
+  pointer-events: none;
+}
+
+.srm-route-arrow svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
+}
+
+.srm-route-end {
+  background: transparent !important;
+  border: none !important;
+}
+
+.srm-route-end span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgb(9 9 11);
+  border: 3px solid var(--route);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.5), 0 2px 8px rgb(0 0 0 / 0.5);
+}

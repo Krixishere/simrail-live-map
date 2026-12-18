@@ -30,7 +30,7 @@
  * speed): SimRail's own API publishes none of this. `data/railcars.json` is
  * vendored from `simrail/map-v2` (AGPL-3.0) for exactly this — see the
  * "Relationship to simrail/map-v2" section in the README. It only covers
- * locomotives and EMUs (90 of 131 entries have a photo; wagons have none), so
+ * locomotives and EMUs (110 of 151 entries have a photo; wagons have none), so
  * wagons and anything not in the table still fall back to the heuristics
  * below and a generated silhouette.
  */
@@ -87,7 +87,7 @@ export interface VehicleInfo {
   isTraction: boolean;
   /** Real specs from the vendored railcar table, when this exact unit is in it. */
   spec: RailcarSpec | null;
-  /** `/trains/{id}.webp`, only set for the ~90 locomotives/EMUs with a photo. */
+  /** `/trains/{id}.webp`, only set for the ~110 locomotives/EMUs with a photo. */
   imageUrl: string | null;
 }
 
@@ -100,6 +100,11 @@ const TRACTION_RULES: { prefix: string; category: VehicleCategory }[] = [
   { prefix: 'EU', category: 'electric-loco' },
   { prefix: 'E6', category: 'electric-loco' },
   { prefix: 'E18', category: 'electric-loco' },
+  // Newag Impuls EMU (`Impuls/36wed-001`) — digits first, so no letter prefix.
+  { prefix: '36WE', category: 'emu' },
+  // Steam (`Ty2/Ty2-70`): no steam silhouette exists, and the diesel one is
+  // the closest no-pantograph body.
+  { prefix: 'TY', category: 'diesel-loco' },
   { prefix: 'SM', category: 'diesel-loco' },
   { prefix: 'SU', category: 'diesel-loco' },
   { prefix: 'ST', category: 'diesel-loco' },
@@ -134,6 +139,9 @@ const MODEL_NAMES: Record<string, string> = {
   ET41: 'ET41',
   EU07: 'EU07',
   E186: 'E186 Traxx',
+  EU43: 'EU43 Traxx',
+  '36WED': '36WEd Impuls',
+  TY2: 'Ty2',
   E6ACT: 'E6ACT Dragon',
   SM42: 'SM42 „Tamara”',
   SU45: 'SU45',
@@ -241,13 +249,26 @@ export function parseVehicle(raw: string): VehicleInfo {
     category = wagon?.category ?? (cargo ? 'freight-car' : 'passenger-car');
   }
 
-  const isTraction =
-    category === 'emu' || category === 'electric-loco' || category === 'diesel-loco';
-
   // 6. Real specs, when this exact unit is in the vendored table. `main` is
   // the live `family/type` string, which is exactly how the table keys it.
   const spec = lookupRailcarSpec(main);
   const imageUrl = spec ? railcarImageUrl(spec) : null;
+
+  // The table knows for certain what kind of unit this is — trust it over the
+  // name heuristics above whenever they disagree on traction vs. trailer, so
+  // a new class that doesn't match any prefix still reads as a locomotive.
+  if (spec?.railcarType === 'ELECTRIC_MULTIPLE_UNIT' && category !== 'emu') {
+    category = 'emu';
+  } else if (
+    spec?.railcarType === 'LOCOMOTIVE' &&
+    category !== 'electric-loco' &&
+    category !== 'diesel-loco'
+  ) {
+    category = 'electric-loco';
+  }
+
+  const isTraction =
+    category === 'emu' || category === 'electric-loco' || category === 'diesel-loco';
 
   return {
     raw,

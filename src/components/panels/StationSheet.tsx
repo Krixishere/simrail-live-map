@@ -114,7 +114,6 @@ function StationSheetContent({
       {gallery.length > 0 && (
         <div className="relative z-0 h-44 shrink-0 overflow-hidden">
           <AnimatePresence mode="wait">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <motion.img
               key={gallery[activeImage]}
               src={gallery[activeImage]}

@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
  *
  * SimRail's own API hosts photographs for stations but not for vehicles.
  * `vehicle.imageUrl` (see `lib/simrail/railcarSpecs.ts`) is set only for the
- * ~90 locomotives/EMUs covered by the vendored `railcars.json` — everything
+ * ~110 locomotives/EMUs covered by the vendored `railcars.json` — everything
  * else, including every wagon, falls back to the generated silhouette below.
  */
 

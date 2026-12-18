@@ -22,7 +22,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-import { useGameTime, useServers, useStations, useSteamProfiles, useTrains } from '@/lib/simrail/hooks';
+import {
+  useGameTime,
+  useServers,
+  useStations,
+  useSteamProfiles,
+  useTimetable,
+  useTrains,
+} from '@/lib/simrail/hooks';
 import { distanceMeters } from '@/lib/simrail/geo';
 import { SERVER_CODE_PATTERN } from '@/lib/simrail/endpoints';
 import type { LatLng, Station, Train } from '@/lib/simrail/types';
@@ -68,8 +75,11 @@ export function MapView({ initialServer }: MapViewProps = {}) {
     bots: true,
     nonPlayableStations: true,
     remoteStations: true,
-    railwaySignals: true,
-    railwaySpeed: true,
+    trainRoute: true,
+    // Real-world OSM tiles: two extra full tile layers on every pan/zoom and a
+    // lot of visual noise over the game network — opt-in, as documented.
+    railwaySignals: false,
+    railwaySpeed: false,
   });
 
   const { servers, isLoading: serversLoading, error: serversError } = useServers();
@@ -80,9 +90,17 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   // A `/[server]` link is trusted only as far as its shape — a stale bookmark
   // or typo'd code falls back to the picker once the live list says it isn't
   // real, rather than sitting on a server that will never return data.
+  //
+  // Checked once: the server list re-polls every few minutes, and re-running
+  // this on each refresh used to throw the user back to the picker even after
+  // they had chosen a different, valid server from it.
+  const deepLinkChecked = useRef(false);
   useEffect(() => {
-    if (!initialCode || servers.length === 0) return;
+    if (!initialCode || servers.length === 0 || deepLinkChecked.current) return;
+    deepLinkChecked.current = true;
     if (!servers.some((s) => s.code === initialCode && s.isActive)) {
+      // Reacting to the server list arriving from the network.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setServerCode(null);
       setGateOpen(true);
       window.history.replaceState(null, '', '/');
@@ -90,10 +108,14 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   }, [initialCode, servers]);
 
   // Restore the previous server without showing the gate again.
+  const restoreChecked = useRef(false);
   useEffect(() => {
-    if (serverCode || servers.length === 0) return;
+    if (serverCode || servers.length === 0 || restoreChecked.current) return;
+    restoreChecked.current = true;
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored && servers.some((s) => s.code === stored && s.isActive)) {
+      // Browser storage + network data, both only available after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setServerCode(stored);
       setGateOpen(false);
       window.history.replaceState(null, '', `/${stored}`);
@@ -115,28 +137,28 @@ export function MapView({ initialServer }: MapViewProps = {}) {
 
   // Resolve every visible human at once — one batched request covers all the
   // markers and both panels.
-  const rawSteamIds = useMemo(
-    () => [
-      ...trains.filter((tr) => tr.isPlayer).map((tr) => tr.driverSteamId),
-      ...stations.map((s) => s.dispatcherSteamId),
-    ],
+  //
+  // `trains`/`stations` get a new array reference every position poll, but
+  // the roster of drivers/dispatchers changes far less often. Keying the memo
+  // on the joined id string (compared by value) keeps the array — and with it
+  // `useSteamProfiles`'s SWR key — stable between polls, instead of
+  // re-fetching the whole Steam batch every few seconds.
+  const steamIdsKey = useMemo(
+    () =>
+      [
+        ...new Set(
+          [
+            ...trains.filter((tr) => tr.isPlayer).map((tr) => tr.driverSteamId),
+            ...stations.map((s) => s.dispatcherSteamId),
+          ].filter((id): id is string => Boolean(id)),
+        ),
+      ]
+        .sort()
+        .join(','),
     [trains, stations],
   );
-
-  // `trains`/`stations` get a new array reference every ~3s position poll,
-  // but the actual roster of drivers/dispatchers changes far less often.
-  // Without stabilising the reference here, `useSteamProfiles`'s SWR key
-  // changed on every poll too, re-fetching the full (up to 100-id) Steam
-  // batch every few seconds instead of once an hour — the likely cause of
-  // driver/dispatcher profiles getting stuck unresolved under real load.
-  const steamIdsKeyRef = useRef<string>('');
-  const steamIdsRef = useRef<(string | null | undefined)[]>([]);
-  const steamIdsKey = [...new Set(rawSteamIds.filter(Boolean))].sort().join(',');
-  if (steamIdsKey !== steamIdsKeyRef.current) {
-    steamIdsKeyRef.current = steamIdsKey;
-    steamIdsRef.current = rawSteamIds;
-  }
-  const { profiles } = useSteamProfiles(steamIdsRef.current);
+  const steamIds = useMemo(() => (steamIdsKey ? steamIdsKey.split(',') : []), [steamIdsKey]);
+  const { profiles } = useSteamProfiles(steamIds);
 
   // Selections are held by id, not by object, so the panels keep re-reading
   // fresh data as the poll updates rather than freezing on a stale snapshot.
@@ -148,6 +170,12 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   const selectedStation = useMemo(
     () => stations.find((s) => s.id === selectedStationId) ?? null,
     [stations, selectedStationId],
+  );
+
+  // Shared with the train panel through SWR's cache — one request, two users.
+  const { timetable: selectedTimetable } = useTimetable(
+    serverCode,
+    layers.trainRoute ? (selectedTrain?.number ?? null) : null,
   );
 
   const followedTrain = useMemo(
@@ -224,7 +252,7 @@ export function MapView({ initialServer }: MapViewProps = {}) {
       {/* A flex row, not stacked overlays: the panel is a real sibling of the
           map area, so opening it shrinks the map (and everything anchored to
           it) instead of covering it with a backdrop. */}
-      <div className="flex h-dvh w-full overflow-hidden bg-background">
+      <div className="flex h-dvh w-full overflow-hidden bg-background max-sm:flex-col">
         <div className="relative min-w-0 flex-1">
           <div className="absolute inset-0">
             <LiveMap
@@ -237,6 +265,8 @@ export function MapView({ initialServer }: MapViewProps = {}) {
               showBots={layers.bots}
               showNonPlayableStations={layers.nonPlayableStations}
               showRemoteStations={layers.remoteStations}
+              showTrainRoute={layers.trainRoute}
+              selectedTimetable={selectedTimetable}
               showRailwaySignals={layers.railwaySignals}
               showRailwaySpeed={layers.railwaySpeed}
               mapStyle={mapStyle}

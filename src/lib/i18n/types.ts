@@ -45,6 +45,10 @@ export interface Dictionary {
     osmCaveat: string;
     nonPlayableStations: string;
     remoteStations: string;
+    trainRoute: string;
+    routeAhead: string;
+    routePassed: string;
+    routeUnplayable: string;
   };
   settings: {
     title: string;
@@ -124,6 +128,7 @@ export interface Dictionary {
     limit40: string;
     limit50: string;
     limit60: string;
+    limit80: string;
     limit100: string;
     limit130: string;
     clear: string;
@@ -132,6 +137,7 @@ export interface Dictionary {
     limit40Desc: string;
     limit50Desc: string;
     limit60Desc: string;
+    limit80Desc: string;
     limit100Desc: string;
     limit130Desc: string;
     clearDesc: string;

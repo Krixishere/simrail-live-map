@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Layers, MapPinned, Radio, RadioTower, TrainFront, Users } from 'lucide-react';
+import { Bot, Layers, MapPinned, Radio, RadioTower, Route, TrainFront, Users } from 'lucide-react';
 
 import { Badge, Separator } from '@/components/ui/primitives';
 import { Switch } from '@/components/ui/switch';
@@ -19,6 +19,8 @@ export interface LayerState {
   /** Static lists the live API never reports — see `staticStations.ts`. */
   nonPlayableStations: boolean;
   remoteStations: boolean;
+  /** Line along the selected train's path — see `TrainRouteLayer`. */
+  trainRoute: boolean;
   /** OpenRailwayMap overlay — real-world OSM rail data, not SimRail-specific. */
   railwaySignals: boolean;
   railwaySpeed: boolean;
@@ -54,6 +56,11 @@ export function LayersMenu({
       key: 'remoteStations',
       label: t.layers.remoteStations,
       icon: <Radio className="h-3.5 w-3.5" />,
+    },
+    {
+      key: 'trainRoute',
+      label: t.layers.trainRoute,
+      icon: <Route className="h-3.5 w-3.5" />,
     },
   ];
 
@@ -112,6 +119,8 @@ export function LayersMenu({
                 ))}
               </div>
 
+              {layers.trainRoute && <RouteLegend />}
+
               <Separator className="my-3" />
 
               <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -138,6 +147,38 @@ export function LayersMenu({
           </>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** Key for the three line styles `TrainRouteLayer` draws. */
+function RouteLegend() {
+  const t = useT();
+  const items = [
+    { label: t.layers.routeAhead, stroke: 'var(--accent-color, #3b82f6)', dash: undefined, opacity: 1 },
+    { label: t.layers.routeUnplayable, stroke: 'var(--accent-color, #3b82f6)', dash: '4 4', opacity: 0.8 },
+    { label: t.layers.routePassed, stroke: 'currentColor', dash: undefined, opacity: 0.35 },
+  ];
+  return (
+    <div className="ml-8 mt-1 flex flex-col gap-1 text-[10px] text-muted-foreground">
+      {items.map(({ label, stroke, dash, opacity }) => (
+        <span key={label} className="flex items-center gap-2">
+          <svg width="22" height="6" aria-hidden="true">
+            <line
+              x1="1"
+              y1="3"
+              x2="21"
+              y2="3"
+              stroke={stroke}
+              strokeWidth="3"
+              strokeDasharray={dash}
+              strokeLinecap="round"
+              opacity={opacity}
+            />
+          </svg>
+          {label}
+        </span>
+      ))}
     </div>
   );
 }

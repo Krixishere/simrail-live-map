@@ -33,6 +33,14 @@ export interface RailcarSpec {
 const RAILCARS = railcarsData as RailcarSpec[];
 
 const BY_API_NAME = new Map<string, RailcarSpec>(RAILCARS.map((r) => [r.apiName, r]));
+/**
+ * Case-insensitive fallback: the table spells some units in lower case
+ * (`Impuls/36wed-001`) while the type designation is `36WEd`, so an exact
+ * match alone would silently miss them if the game's casing differs.
+ */
+const BY_API_NAME_LOWER = new Map<string, RailcarSpec>(
+  RAILCARS.map((r) => [r.apiName.toLowerCase(), r]),
+);
 
 /**
  * Only locomotives and EMUs were photographed — none of the 42 wagon entries
@@ -45,7 +53,7 @@ const IDS_WITH_IMAGE = new Set([
 ]);
 
 export function lookupRailcarSpec(apiName: string): RailcarSpec | null {
-  return BY_API_NAME.get(apiName) ?? null;
+  return BY_API_NAME.get(apiName) ?? BY_API_NAME_LOWER.get(apiName.toLowerCase()) ?? null;
 }
 
 export function railcarImageUrl(spec: RailcarSpec): string | null {

@@ -48,5 +48,10 @@ export const REMOTE_STATIONS: RemoteStation[] = (remoteData as RawStaticStation[
   name: s.Name,
   prefix: s.Prefix,
   position: { lat: s.Latititude, lng: s.Longitude },
-  controlledFrom: s.id,
+  // A few boxes are run jointly from two posts (`"Pabianice&Łask"`).
+  controlledFrom: s.id
+    .split('&')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' / '),
 }));

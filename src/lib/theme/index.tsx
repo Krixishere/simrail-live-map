@@ -31,33 +31,53 @@ export interface MapStyle {
    */
   overlayUrl?: string;
   overlayAttribution?: string;
+  /** Highest zoom the source has real tiles for; Leaflet upscales beyond it. */
+  maxNativeZoom?: number;
 }
+
+/*
+ * Basemap sources. CARTO's `basemaps.cartocdn.com` raster tiles (the previous
+ * dark/light/Voyager sources) started answering keyless requests with an
+ * "API KEY REQUIRED" watermark tile, so every style below now uses a source
+ * that needs no key: Esri's Canvas basemaps (same server as the satellite
+ * style), OpenStreetMap's own standard tiles, and OpenTopoMap.
+ */
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const ESRI_CANVAS_ATTRIBUTION =
+  'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 export const MAP_STYLES: Record<MapStyleId, MapStyle> = {
   dark: {
     id: 'dark',
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    filter: 'brightness(0.85) saturate(0.75)',
+    // Esri serves z/y/x, not z/x/y. The Canvas base has no labels of its own;
+    // the matching reference layer adds place names on top.
+    url: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    attribution: ESRI_CANVAS_ATTRIBUTION,
+    overlayUrl: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+    filter: 'brightness(0.9) saturate(0.75)',
     background: '#0a0a0a',
     isLight: false,
+    maxNativeZoom: 16,
   },
   light: {
     id: 'light',
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    url: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    attribution: ESRI_CANVAS_ATTRIBUTION,
+    overlayUrl: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
     filter: 'saturate(0.9)',
     background: '#f5f5f5',
     isLight: true,
+    maxNativeZoom: 16,
   },
   voyager: {
+    // Id kept so a saved preference still resolves; now the standard OSM
+    // street map (the closest keyless match to CARTO Voyager's colourful style).
     id: 'voyager',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    filter: 'none',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: OSM_ATTRIBUTION,
+    filter: 'saturate(0.85)',
     background: '#eae5de',
     isLight: true,
   },
@@ -69,12 +89,13 @@ export const MAP_STYLES: Record<MapStyleId, MapStyle> = {
     filter: 'saturate(0.85)',
     background: '#e8e3d8',
     isLight: true,
+    maxNativeZoom: 17,
   },
   satellite: {
     id: 'satellite',
     // Esri's free World Imagery — the standard no-API-key satellite basemap
     // for Leaflet. Note the tile path order: Esri serves z/y/x, not z/x/y.
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
     attribution:
       '&copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics, and the GIS community',
     filter: 'brightness(0.9)',
@@ -83,15 +104,16 @@ export const MAP_STYLES: Record<MapStyleId, MapStyle> = {
   },
   openrailwaymap: {
     id: 'openrailwaymap',
-    // Same light base openrailwaymap.org itself composites its overlay onto.
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    // A plain light base, as openrailwaymap.org itself composites its overlay
+    // onto — labels come from the overlay, so the label-free Canvas base suits.
+    url: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    attribution: ESRI_CANVAS_ATTRIBUTION,
     overlayUrl: 'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
     overlayAttribution: '&copy; <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>',
     filter: 'saturate(0.9)',
     background: '#f5f5f5',
     isLight: true,
+    maxNativeZoom: 16,
   },
 };
 
@@ -144,6 +166,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           ? 'light'
           : 'dark';
 
+    // Reading browser-only storage after hydration is the point of this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setModeState(resolvedMode);
 
     if (storedMap && storedMap in MAP_STYLES) {
