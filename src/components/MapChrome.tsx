@@ -231,8 +231,11 @@ export function StatsBar({
         label={t.header.boxes}
       />
       <Separator orientation="vertical" className="h-4" />
-      <span className="tabular flex items-center gap-1.5 font-medium" title={t.header.gameTime}>
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+      <span
+        className="tabular flex items-center gap-1.5 font-board text-[0.95rem] font-semibold"
+        title={t.header.gameTime}
+      >
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal-clear" />
         {clock}
       </span>
     </div>
@@ -254,7 +257,7 @@ function Stat({
       {/* `popLayout` pulls the exiting value out of flow, so it needs a
           positioned parent — otherwise the old and new numbers stack and the
           whole header shifts on every poll. */}
-      <span className="tabular relative inline-block min-w-[1.25rem] font-semibold">
+      <span className="tabular relative inline-block min-w-[1.25rem] font-board text-[0.95rem] font-semibold">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={String(value)}

@@ -13,6 +13,10 @@ export interface Dictionary {
     region: string;
     allRegions: string;
     remember: string;
+    /** Column headings of the server board. */
+    colServer: string;
+    colName: string;
+    colStatus: string;
   };
   header: {
     drivers: string;
@@ -20,6 +24,8 @@ export interface Dictionary {
     boxes: string;
     gameTime: string;
     changeServer: string;
+    /** Opens the full server board from the header switcher. */
+    allServers: string;
   };
   search: {
     title: string;

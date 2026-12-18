@@ -13,6 +13,9 @@ export const en: Dictionary = {
     region: 'Region',
     allRegions: 'All',
     remember: 'Remember my choice',
+    colServer: 'Server',
+    colName: 'Name',
+    colStatus: 'Status',
   },
   header: {
     drivers: 'drivers',
@@ -20,6 +23,7 @@ export const en: Dictionary = {
     boxes: 'boxes',
     gameTime: 'In-game time',
     changeServer: 'Change server',
+    allServers: 'All servers',
   },
   search: {
     title: 'Search trains',

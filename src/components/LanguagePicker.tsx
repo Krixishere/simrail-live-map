@@ -20,7 +20,9 @@ export function LanguagePicker({ className }: { className?: string }) {
         className={cn('h-9 w-[10.5rem] border-border bg-card/60 backdrop-blur', className)}
         aria-label="Language"
       >
-        <span className="flex min-w-0 items-center gap-2">
+        {/* Inline display wins over the trigger's `[&>span]:line-clamp-1`, which
+            would otherwise turn this row into a box and wrap the icon. */}
+        <span className="flex min-w-0 items-center gap-2" style={{ display: 'flex' }}>
           <Languages className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <SelectValue />
         </span>

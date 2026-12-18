@@ -13,6 +13,9 @@ export const zh: Dictionary = {
     region: '区域',
     allRegions: '全部',
     remember: '记住我的选择',
+    colServer: '服务器',
+    colName: '名称',
+    colStatus: '状态',
   },
   header: {
     drivers: '司机',
@@ -20,6 +23,7 @@ export const zh: Dictionary = {
     boxes: '信号楼',
     gameTime: '游戏时间',
     changeServer: '切换服务器',
+    allServers: '所有服务器',
   },
   search: {
     title: '搜索列车',

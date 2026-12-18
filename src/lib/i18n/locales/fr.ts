@@ -14,6 +14,9 @@ export const fr: Dictionary = {
     region: 'Région',
     allRegions: 'Toutes',
     remember: 'Mémoriser mon choix',
+    colServer: 'Serveur',
+    colName: 'Nom',
+    colStatus: 'État',
   },
   header: {
     drivers: 'conducteurs',
@@ -21,6 +24,7 @@ export const fr: Dictionary = {
     boxes: 'postes',
     gameTime: 'Heure du jeu',
     changeServer: 'Changer de serveur',
+    allServers: 'Tous les serveurs',
   },
   search: {
     title: 'Rechercher un train',

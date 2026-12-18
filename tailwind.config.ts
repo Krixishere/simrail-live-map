@@ -46,6 +46,10 @@ const config: Config = {
           foreground: 'hsl(var(--card-foreground))',
         },
         // Domain palette — kept semantic so the map legend and the UI stay in sync.
+        board: {
+          DEFAULT: 'hsl(var(--board))',
+          ink: 'hsl(var(--board-ink))',
+        },
         signal: {
           clear: 'hsl(var(--signal-clear))',
           caution: 'hsl(var(--signal-caution))',
@@ -59,6 +63,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-geist-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        board: ['"Barlow Condensed"', 'var(--font-geist-sans)', 'ui-sans-serif', 'sans-serif'],
         mono: ['var(--font-geist-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       keyframes: {
