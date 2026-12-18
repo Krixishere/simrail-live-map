@@ -1,4 +1,9 @@
 @import 'leaflet/dist/leaflet.css';
+/* Condensed grotesque for station-board numerals and headings. Self-hosted, so
+   builds need no font CDN. */
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
 
 @tailwind base;
 @tailwind components;
@@ -8,26 +13,31 @@
   /* Light theme. Applied when <html> carries `.light`. */
   :root,
   .light {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
+    /* Cool paper white with navy ink — the light side of PKP platform signage. */
+    --background: 210 30% 97.5%;
+    --foreground: 218 48% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
+    --card-foreground: 218 48% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 42%;
-    --accent: 0 0% 94%;
-    --accent-foreground: 0 0% 9%;
+    --popover-foreground: 218 48% 13%;
+    --primary: 218 48% 13%;
+    --primary-foreground: 210 30% 98%;
+    --secondary: 214 32% 93%;
+    --secondary-foreground: 218 48% 13%;
+    --muted: 214 32% 93%;
+    --muted-foreground: 216 16% 40%;
+    --accent: 214 32% 91%;
+    --accent-foreground: 218 48% 13%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 20%;
+    --border: 214 26% 86%;
+    --input: 214 26% 86%;
+    --ring: 218 48% 25%;
     --radius: 0.65rem;
+
+    /* Timetable-poster yellow and the ink printed on it. Fixed in both themes. */
+    --board: 47 100% 48%;
+    --board-ink: 220 60% 9%;
 
     --signal-clear: 142 71% 38%;
     --signal-caution: 38 92% 44%;
@@ -35,27 +45,31 @@
   }
 
   .dark {
-    /* Dark is the default — this app is a control-room surface, not a document. */
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 5.5%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 6.5%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+    /* Dark is the default — this app is a control-room surface, not a document.
+       Tinted towards the navy of PKP platform signs rather than neutral black. */
+    --background: 218 42% 6.5%;
+    --foreground: 210 30% 96%;
+    --card: 218 38% 9%;
+    --card-foreground: 210 30% 96%;
+    --popover: 218 36% 10.5%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 210 30% 96%;
+    --primary-foreground: 218 42% 9%;
+    --secondary: 217 30% 14%;
+    --secondary-foreground: 210 30% 96%;
+    --muted: 217 30% 14%;
+    --muted-foreground: 214 18% 64%;
+    --accent: 217 30% 16.5%;
+    --accent-foreground: 210 30% 96%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --border: 217 28% 17%;
+    --input: 217 28% 17%;
+    --ring: 210 30% 80%;
     --radius: 0.65rem;
+
+    --board: 47 100% 50%;
+    --board-ink: 220 60% 9%;
 
     --signal-clear: 142 71% 45%;
     --signal-caution: 38 92% 50%;
@@ -91,7 +105,8 @@
   }
 
   .dark .glass {
-    @apply border-white/[0.08] bg-black/60;
+    @apply border-white/[0.07];
+    background-color: hsl(218 45% 6% / 0.72);
   }
 
   .grid-fade {

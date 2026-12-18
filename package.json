@@ -5,7 +5,8 @@
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build",
+    "build:next": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -15,6 +16,7 @@
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@radix-ui/react-avatar": "^1.3.5",
     "@radix-ui/react-scroll-area": "^1.4.5",
     "@radix-ui/react-select": "^2.5.1",

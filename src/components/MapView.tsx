@@ -18,6 +18,7 @@ import {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -45,6 +46,8 @@ const LiveMap = dynamic(() => import('@/components/map/LiveMap'), {
   loading: () => <MapSkeleton />,
 });
 
+/** Sentinel value in the server switcher that opens the full server board. */
+const OPEN_GATE = '__gate__';
 const STORAGE_KEY = 'simrail-map:server';
 const NEARBY_RADIUS_M = 10_000;
 
@@ -245,7 +248,6 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   }
 
   const activeServers = servers.filter((s) => s.isActive);
-  const panelOpen = Boolean(selectedTrain) || Boolean(selectedStation);
 
   return (
     <TooltipProvider>
@@ -293,29 +295,42 @@ export function MapView({ initialServer }: MapViewProps = {}) {
               <img src="/logo.png" alt="" className="h-full w-full rounded-md object-contain" />
             </span>
 
-            {/* Switches server in place — no trip back to the full gate, per
-                the map staying up the whole time. */}
-            <Select value={serverCode} onValueChange={handleServerChange}>
-              <SelectTrigger className="glass pointer-events-auto h-[38px] w-auto gap-2 rounded-xl border-none px-3 [&>svg]:ml-1">
-                <span className="text-sm font-semibold tracking-tight">
-                  {/* Children override Radix's default of mirroring the
-                      selected SelectItem's full "CODE — Name [tag]" text —
-                      that's too wide for the header chip, especially on a
-                      phone screen. */}
-                  <SelectValue placeholder={serverCode.toUpperCase()}>
-                    {serverCode.toUpperCase()}
-                  </SelectValue>
-                </span>
+            {/* Switches server in place — no trip back to the full board, per
+                the map staying up the whole time. The last entry opens the
+                board itself. */}
+            <Select
+              value={serverCode}
+              onValueChange={(value) =>
+                value === OPEN_GATE ? setGateOpen(true) : handleServerChange(value)
+              }
+            >
+              <SelectTrigger
+                aria-label={t.header.changeServer}
+                className="glass pointer-events-auto h-[38px] w-auto gap-1 rounded-xl border-none py-0 pl-1 pr-2.5"
+              >
+                {/* Children override Radix's default of mirroring the selected
+                    item's full "CODE — Name" text, which is too wide for the
+                    header chip on a phone. The plate matches the server board. */}
+                <SelectValue placeholder={serverCode.toUpperCase()}>
+                  <span className="grid h-[30px] min-w-[2.9rem] place-items-center rounded-[7px] bg-board px-2 font-board text-lg font-bold uppercase leading-none text-board-ink">
+                    {serverCode}
+                  </span>
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   <SelectLabel>{t.header.changeServer}</SelectLabel>
                   {activeServers.map((server) => (
                     <SelectItem key={server.code} value={server.code}>
-                      {server.code.toUpperCase()} — {server.name}
+                      <span className="inline-block w-9 font-board text-[0.95rem] font-semibold uppercase">
+                        {server.code}
+                      </span>
+                      {server.name}
                     </SelectItem>
                   ))}
                 </SelectGroup>
+                <SelectSeparator />
+                <SelectItem value={OPEN_GATE}>{t.header.allServers}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -365,8 +380,9 @@ export function MapView({ initialServer }: MapViewProps = {}) {
                     style={{ background: accent }}
                   />
                   {t.train.following} {followedTrain.number}
-                  <span className="text-muted-foreground">·</span>
-                  <span className="text-muted-foreground">{followedTrain.velocity} km/h</span>
+                  <span className="tabular pl-1 font-board text-sm font-semibold text-muted-foreground">
+                    {followedTrain.velocity} km/h
+                  </span>
                 </Button>
               </motion.div>
             )}
@@ -398,17 +414,6 @@ export function MapView({ initialServer }: MapViewProps = {}) {
           onSelectTrain={handleSelectTrain}
         />
 
-        {/* Small tab to get back to the full server gate, since the header
-            dropdown now handles quick in-place switching. */}
-        {!panelOpen && (
-          <button
-            type="button"
-            onClick={() => setGateOpen(true)}
-            className="absolute bottom-4 right-4 z-[999] text-[10px] text-muted-foreground/50 transition-colors hover:text-muted-foreground"
-          >
-            {t.gate.enter}
-          </button>
-        )}
       </div>
     </TooltipProvider>
   );

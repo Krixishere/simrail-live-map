@@ -13,6 +13,9 @@ export const uk: Dictionary = {
     region: 'Регіон',
     allRegions: 'Усі',
     remember: 'Запам’ятати вибір',
+    colServer: 'Сервер',
+    colName: 'Назва',
+    colStatus: 'Стан',
   },
   header: {
     drivers: 'машиністів',
@@ -20,6 +23,7 @@ export const uk: Dictionary = {
     boxes: 'постів',
     gameTime: 'Ігровий час',
     changeServer: 'Змінити сервер',
+    allServers: 'Усі сервери',
   },
   search: {
     title: 'Пошук поїздів',

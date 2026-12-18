@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Search, TrainFront } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Loader2, Search } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/primitives';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -13,48 +13,66 @@ import { cn } from '@/lib/utils';
 /**
  * Full-screen server picker shown before the map.
  *
- * Choosing a server is not optional — every data hook is keyed by it — so it is
- * a gate rather than a control tucked into the header. Selecting a card enters
- * the map immediately; there is no separate confirm step. A region pill row
- * (rather than stacked per-region sections) keeps this a single flat grid, so
- * scanning it stays quick regardless of how many servers exist.
+ * Laid out as a station departure board: a yellow timetable-poster header, then
+ * one row per server with its code on a platform-number plate. Choosing a
+ * server is not optional — every data hook is keyed by it — so it is a gate
+ * rather than a control tucked into the header. Selecting a row enters the map
+ * immediately; there is no separate confirm step.
  */
 
 interface ServerGateProps {
   servers: Server[];
   isLoading: boolean;
   onSelect: (code: string) => void;
-  /** Current accent hex, e.g. `"#38bdf8"` — used for tinted card badges. */
+  /** Current accent hex, e.g. `"#38bdf8"` — marks the row being entered. */
   accent: string;
 }
 
 const ALL_REGIONS = '__all__';
 
+/** Shared by the column header and the rows so they always line up. */
+const ROW_GRID =
+  'grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[5.5rem_minmax(0,1fr)_11rem_7.5rem] sm:gap-x-6';
+
+const formatRegion = (region: string) => region.replace(/_/g, ' ');
+
 export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateProps) {
   const t = useT();
+  const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState(ALL_REGIONS);
   const [entering, setEntering] = useState<string | null>(null);
 
+  // The board "refreshes" row by row once, when the list first arrives — not
+  // again on every keystroke in the search box.
+  const [revealed, setRevealed] = useState(false);
+  const animateRows = !reduceMotion && !revealed;
+
   const regions = useMemo(() => [...new Set(servers.map((s) => s.region))].sort(), [servers]);
+  const onlineCount = useMemo(() => servers.filter((s) => s.isActive).length, [servers]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return servers.filter((s) => {
-      if (region !== ALL_REGIONS && s.region !== region) return false;
-      if (!q) return true;
-      return (
-        s.name.toLowerCase().includes(q) ||
-        s.code.toLowerCase().includes(q) ||
-        s.region.toLowerCase().includes(q)
-      );
-    });
+    return servers
+      .filter((s) => {
+        if (region !== ALL_REGIONS && s.region !== region) return false;
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.code.toLowerCase().includes(q) ||
+          s.region.toLowerCase().includes(q)
+        );
+      })
+      // Online first, like a board that lists running services above cancelled
+      // ones; the API order is kept within each group.
+      .sort((a, b) => Number(b.isActive) - Number(a.isActive));
   }, [servers, query, region]);
 
-  // Let the press animation land before the map mounts and steals the frame.
+  // Let the row light up before the map mounts and steals the frame.
   const handleSelect = (code: string) => {
+    if (entering) return;
     setEntering(code);
-    window.setTimeout(() => onSelect(code), 260);
+    window.setTimeout(() => onSelect(code), reduceMotion ? 0 : 220);
   };
 
   useEffect(() => {
@@ -69,125 +87,138 @@ export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateP
   }, [filtered]);
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-y-auto bg-background">
-      <div className="grid-fade pointer-events-none fixed inset-0 opacity-60" />
-
-      {/* Accent wash behind the hero. */}
-      <div
-        className="pointer-events-none fixed left-1/2 top-0 h-[36rem] w-[52rem] -translate-x-1/2 opacity-[0.16] blur-[120px]"
-        style={{ background: 'var(--accent-color, #38bdf8)' }}
-      />
-
-      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-10 sm:py-16">
-        <div className="mb-6 flex justify-end">
+    <div className="flex min-h-dvh flex-col overflow-y-auto bg-background">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 pb-10 pt-4 sm:px-8 sm:pt-8">
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+          <span className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" className="h-8 w-8 rounded-md object-contain" />
+            <span className="font-board text-lg font-semibold tracking-wide">SimRail</span>
+          </span>
           <LanguagePicker />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-center text-center"
+        <section
+          aria-labelledby="gate-title"
+          className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_24px_60px_-30px_rgba(0,0,0,0.55)]"
         >
-          <span
-            className="mb-5 grid h-14 w-14 place-items-center rounded-[1.25rem] shadow-lg"
-            style={{
-              background: `linear-gradient(155deg, var(--accent-color, #38bdf8), color-mix(in srgb, var(--accent-color, #38bdf8) 60%, black))`,
-            }}
-          >
-            <TrainFront className="h-7 w-7 text-black/80" />
-          </span>
+          {/* Timetable-poster header: the one loud surface on the page. */}
+          <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 bg-board px-5 pb-5 pt-6 text-board-ink sm:px-8 sm:pb-7 sm:pt-9">
+            <div className="min-w-0 max-w-xl">
+              <h1
+                id="gate-title"
+                className="text-balance font-board text-[2.6rem] font-bold leading-[0.92] sm:text-[4.25rem]"
+              >
+                {t.gate.title}
+              </h1>
+              <p className="mt-3 max-w-md text-pretty text-sm leading-snug text-board-ink/75 sm:text-[0.95rem]">
+                {t.gate.subtitle}
+              </p>
+            </div>
 
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t.gate.title}
-          </h1>
-          <p className="mt-3 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">
-            {t.gate.subtitle}
-          </p>
-        </motion.div>
+            {servers.length > 0 && (
+              <p className="flex items-baseline gap-2 font-board leading-none">
+                <span className="tabular text-4xl font-semibold sm:text-6xl">{onlineCount}</span>
+                <span className="text-base font-medium text-board-ink/70 sm:text-lg">
+                  / {servers.length} {t.gate.online.toLowerCase()}
+                </span>
+              </p>
+            )}
+          </header>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mt-8"
-        >
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t.gate.search}
-            autoFocus
-            className="h-11 w-full rounded-xl border border-border bg-card/60 pl-10 pr-4 text-sm outline-none backdrop-blur transition-colors placeholder:text-muted-foreground focus:border-ring/60"
-          />
-        </motion.div>
-
-        {regions.length > 1 && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto pb-1"
-          >
-            <RegionPill
-              active={region === ALL_REGIONS}
-              onClick={() => setRegion(ALL_REGIONS)}
-              label={t.gate.allRegions}
-            />
-            {regions.map((r) => (
-              <RegionPill
-                key={r}
-                active={region === r}
-                onClick={() => setRegion(r)}
-                label={r.replace(/_/g, ' ')}
+          {/* Filters. */}
+          <div className="flex flex-col gap-3 border-b border-border px-3 py-3 sm:flex-row sm:items-center sm:px-6">
+            <label className="relative flex-1">
+              <span className="sr-only">{t.gate.search}</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t.gate.search}
+                autoFocus
+                className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring/70 focus-visible:ring-2 focus-visible:ring-ring/25"
               />
-            ))}
-          </motion.div>
-        )}
+            </label>
 
-        <div className="mt-6 pb-10">
+            {regions.length > 1 && (
+              <div
+                role="radiogroup"
+                aria-label={t.gate.region}
+                className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto rounded-lg bg-secondary/70 p-1"
+              >
+                <RegionOption
+                  active={region === ALL_REGIONS}
+                  onClick={() => setRegion(ALL_REGIONS)}
+                  label={t.gate.allRegions}
+                />
+                {regions.map((r) => (
+                  <RegionOption
+                    key={r}
+                    active={region === r}
+                    onClick={() => setRegion(r)}
+                    label={formatRegion(r)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Column headings, as printed above a departure list. */}
+          <div
+            aria-hidden
+            className={cn(
+              ROW_GRID,
+              'border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground sm:px-6',
+            )}
+          >
+            <span>{t.gate.colServer}</span>
+            <span>{t.gate.colName}</span>
+            <span className="hidden sm:block">{t.gate.region}</span>
+            <span className="text-right">{t.gate.colStatus}</span>
+          </div>
+
           {isLoading && servers.length === 0 && <GateSkeleton label={t.gate.loading} />}
 
           {!isLoading && filtered.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">{t.gate.noResults}</p>
+            <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+              {t.gate.noResults}
+            </p>
           )}
 
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {filtered.map((server, index) => (
-                <motion.div
-                  key={server.code}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{
-                    duration: 0.25,
-                    delay: Math.min(index * 0.02, 0.2),
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <ServerCard
-                    server={server}
-                    isEntering={entering === server.code}
-                    onSelect={() => handleSelect(server.code)}
-                    onlineLabel={t.gate.online}
-                    offlineLabel={t.gate.offline}
-                    enterLabel={t.gate.enter}
-                    accent={accent}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </div>
+          <ul className="divide-y divide-border">
+            {filtered.map((server, index) => (
+              <motion.li
+                key={server.code}
+                initial={animateRows ? { opacity: 0, y: -6 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.28,
+                  delay: animateRows ? Math.min(index * 0.035, 0.5) : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                onAnimationComplete={
+                  index === filtered.length - 1 && !revealed ? () => setRevealed(true) : undefined
+                }
+              >
+                <ServerRow
+                  server={server}
+                  isEntering={entering === server.code}
+                  onSelect={() => handleSelect(server.code)}
+                  onlineLabel={t.gate.online}
+                  offlineLabel={t.gate.offline}
+                  accent={accent}
+                />
+              </motion.li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );
 }
 
-function RegionPill({
+function RegionOption({
   active,
   onClick,
   label,
@@ -199,12 +230,14 @@ function RegionPill({
   return (
     <button
       type="button"
+      role="radio"
+      aria-checked={active}
       onClick={onClick}
       className={cn(
-        'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium capitalize transition-colors',
+        'shrink-0 rounded-md px-3 py-1.5 text-xs font-medium capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40',
         active
-          ? 'border-ring/50 bg-white/[0.08] text-foreground'
-          : 'border-border text-muted-foreground hover:bg-white/[0.04] hover:text-foreground',
+          ? 'bg-card text-foreground shadow-sm'
+          : 'text-muted-foreground hover:text-foreground',
       )}
     >
       {label}
@@ -212,13 +245,12 @@ function RegionPill({
   );
 }
 
-function ServerCard({
+function ServerRow({
   server,
   isEntering,
   onSelect,
   onlineLabel,
   offlineLabel,
-  enterLabel,
   accent,
 }: {
   server: Server;
@@ -226,72 +258,96 @@ function ServerCard({
   onSelect: () => void;
   onlineLabel: string;
   offlineLabel: string;
-  enterLabel: string;
   accent: string;
 }) {
+  const online = server.isActive;
+
   return (
-    <motion.button
+    <button
       type="button"
-      disabled={!server.isActive}
+      disabled={!online}
       onClick={onSelect}
-      whileHover={server.isActive ? { y: -2 } : undefined}
-      whileTap={server.isActive ? { scale: 0.985 } : undefined}
-      animate={isEntering ? { scale: 1.02, opacity: 0.85 } : { scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-      aria-label={`${server.name} — ${server.isActive ? onlineLabel : offlineLabel}`}
+      aria-label={`${server.code.toUpperCase()} ${server.name} — ${online ? onlineLabel : offlineLabel}`}
       className={cn(
-        'group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card/60 p-3.5 text-left backdrop-blur transition-colors',
-        server.isActive
-          ? 'hover:border-ring/50 hover:bg-card'
-          : 'cursor-not-allowed opacity-45',
+        ROW_GRID,
+        'group relative w-full px-3 py-3 text-left outline-none transition-colors sm:px-6 sm:py-3.5',
+        'focus-visible:bg-secondary/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40',
+        online ? 'hover:bg-secondary/60' : 'cursor-not-allowed',
+        isEntering && 'bg-secondary/80',
       )}
     >
+      {/* Accent edge: shows on hover/focus, stays lit on the row being entered. */}
+      <span
+        aria-hidden
+        className={cn(
+          'absolute inset-y-0 left-0 w-[3px] transition-opacity',
+          isEntering ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
+          !online && 'hidden',
+        )}
+        style={{ background: accent }}
+      />
+
+      {/* Platform-number plate. */}
       <span
         className={cn(
-          'grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[11px] font-bold uppercase tracking-wide',
-          server.isActive ? 'text-foreground' : 'bg-white/[0.04] text-muted-foreground',
+          'grid h-10 w-full place-items-center rounded-[5px] font-board text-[1.35rem] font-bold uppercase leading-none sm:h-11 sm:text-2xl',
+          online
+            ? 'bg-board text-board-ink'
+            : 'border border-dashed border-border text-muted-foreground',
         )}
-        style={server.isActive ? { background: `${accent}26` } : undefined}
       >
         {server.code}
       </span>
 
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{server.name}</span>
-        <span className="mt-0.5 flex items-center gap-1.5">
-          <span
-            className={cn(
-              'h-1.5 w-1.5 rounded-full',
-              server.isActive
-                ? 'animate-pulse bg-emerald-500 shadow-[0_0_6px_theme(colors.emerald.500)]'
-                : 'bg-zinc-600',
-            )}
-          />
-          <span className="text-[11px] text-muted-foreground">
-            {server.isActive ? onlineLabel : offlineLabel}
-          </span>
+      <span className={cn('min-w-0', !online && 'opacity-50')}>
+        <span className="block truncate text-[0.95rem] font-medium sm:text-base">
+          {server.name}
+        </span>
+        <span className="block truncate text-xs capitalize text-muted-foreground sm:hidden">
+          {formatRegion(server.region)}
         </span>
       </span>
 
-      {server.isActive && (
-        <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100">
-          {enterLabel}
-          <ArrowRight className="h-3.5 w-3.5" />
+      <span
+        className={cn(
+          'hidden truncate text-sm capitalize text-muted-foreground sm:block',
+          !online && 'opacity-50',
+        )}
+      >
+        {formatRegion(server.region)}
+      </span>
+
+      <span className="flex items-center justify-end gap-2 text-sm">
+        {isEntering ? (
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        ) : (
+          <span
+            aria-hidden
+            className={cn(
+              'h-2 w-2 rounded-full',
+              online ? 'bg-signal-clear shadow-[0_0_8px_hsl(var(--signal-clear))]' : 'bg-muted-foreground/40',
+            )}
+          />
+        )}
+        <span className={cn('hidden sm:inline', online ? 'text-foreground' : 'text-muted-foreground')}>
+          {online ? onlineLabel : offlineLabel}
         </span>
-      )}
-    </motion.button>
+      </span>
+    </button>
   );
 }
 
 function GateSkeleton({ label }: { label: string }) {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-center text-xs text-muted-foreground">{label}</p>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} className="h-[4.3rem] w-full rounded-2xl" />
-        ))}
-      </div>
+    <div className="divide-y divide-border" role="status" aria-label={label}>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className={cn(ROW_GRID, 'px-3 py-3 sm:px-6 sm:py-3.5')}>
+          <Skeleton className="h-10 w-full rounded-[5px] sm:h-11" />
+          <Skeleton className="h-4 w-40 max-w-full" />
+          <Skeleton className="hidden h-4 w-20 sm:block" />
+          <Skeleton className="ml-auto h-4 w-14" />
+        </div>
+      ))}
     </div>
   );
 }

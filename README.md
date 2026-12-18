@@ -342,6 +342,12 @@ Optional Steam key (keeps profile lookups on the official API):
 npx wrangler secret put STEAM_API_KEY
 ```
 
+**Cloudflare Workers Builds (Git integration):** the defaults work as-is —
+`npm run build` *is* the OpenNext build (it runs `next build` internally via
+`build:next`, see `open-next.config.ts`), so it produces `.open-next/worker.js`
+for the default deploy command (`npx wrangler deploy` / `npx wrangler versions
+upload`). Use `npm run build:next` when you only want a plain Next.js build.
+
 If you must deploy through the Cloudflare Pages dashboard instead, point it at
 this repo with build command `npm run cf:build` and output directory
 `.open-next/assets` — but the Workers path above is the one that is tested.

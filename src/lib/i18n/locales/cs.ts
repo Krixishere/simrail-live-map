@@ -13,6 +13,9 @@ export const cs: Dictionary = {
     region: 'Region',
     allRegions: 'Vše',
     remember: 'Zapamatovat volbu',
+    colServer: 'Server',
+    colName: 'Název',
+    colStatus: 'Stav',
   },
   header: {
     drivers: 'strojvedoucích',
@@ -20,6 +23,7 @@ export const cs: Dictionary = {
     boxes: 'stavědel',
     gameTime: 'Herní čas',
     changeServer: 'Změnit server',
+    allServers: 'Všechny servery',
   },
   search: {
     title: 'Hledat vlaky',

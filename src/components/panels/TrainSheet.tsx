@@ -123,7 +123,9 @@ export function TrainSheet({
 
                 <div className="min-w-0 flex-1">
                   <PanelTitle className="flex items-center gap-2 text-xl">
-                    <span className="tabular">{train.number}</span>
+                    <span className="tabular font-board text-[1.6rem] font-bold leading-none">
+                      {train.number}
+                    </span>
                     {delay && (
                       <Badge
                         variant={
@@ -717,8 +719,8 @@ export function Metric({
             too (velocity, heading), so it gets the same little life. */}
         <span
           className={cn(
-            'tabular relative inline-block font-semibold',
-            emphasis ? 'text-2xl' : 'text-lg',
+            'tabular relative inline-block font-board font-semibold',
+            emphasis ? 'text-[1.75rem] leading-none' : 'text-xl leading-none',
           )}
         >
           <AnimatePresence mode="popLayout" initial={false}>

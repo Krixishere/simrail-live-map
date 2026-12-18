@@ -13,6 +13,9 @@ export const ru: Dictionary = {
     region: 'Регион',
     allRegions: 'Все',
     remember: 'Запомнить выбор',
+    colServer: 'Сервер',
+    colName: 'Название',
+    colStatus: 'Статус',
   },
   header: {
     drivers: 'машинистов',
@@ -20,6 +23,7 @@ export const ru: Dictionary = {
     boxes: 'постов',
     gameTime: 'Игровое время',
     changeServer: 'Сменить сервер',
+    allServers: 'Все серверы',
   },
   search: {
     title: 'Поиск поездов',
