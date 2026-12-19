@@ -75,6 +75,7 @@ export const cs: Dictionary = {
     madeBy: 'Vytvořil',
   },
   train: {
+    stoppedFor: 'Stojí {time}',
     player: 'Hráč',
     bot: 'Bot',
     xbox: 'Hráč na Xboxu',
@@ -150,6 +151,7 @@ export const cs: Dictionary = {
     clearDesc: 'Traťová rychlost — bez omezení.',
     unknownDesc: 'Pro toto návěstidlo není hlášení.',
     vmax: 'Traťová rychlost',
+    classNote: 'Předpis PKP Ie-1 nemá pro {speed} km/h samostatnou návěst, proto semafor ukazuje {code}.',
   },
   cargo: {
     label: 'Náklad',

@@ -169,6 +169,18 @@ export interface Train {
   nextSignal: TrainSignalRef | null;
   /** Heading in degrees (0 = north), derived from consecutive samples. */
   bearing: number | null;
+  /**
+   * Epoch ms of the first sample this page saw the train standing still, or
+   * `null` while it moves. The API has no such field; see `trackStops`.
+   */
+  stoppedSince: number | null;
+  /**
+   * True when the stop began between two consecutive samples this page saw,
+   * so `stoppedSince` is accurate to one poll. False when the train was
+   * already standing when first seen (page just opened, tab was hidden): the
+   * real stop is at least that long.
+   */
+  stoppedSinceExact: boolean;
 }
 
 export interface TrainSignalRef {

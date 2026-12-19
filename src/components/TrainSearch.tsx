@@ -6,7 +6,8 @@ import { Bot, RadioTower, Search, User } from 'lucide-react';
 
 import { useT } from '@/lib/i18n';
 import type { Station, SteamProfile, Train } from '@/lib/simrail/types';
-import { cn } from '@/lib/utils';
+import { cn, formatStoppedFor } from '@/lib/utils';
+import { useNow } from '@/lib/useNow';
 
 interface TrainSearchProps {
   trains: Train[];
@@ -258,6 +259,12 @@ function StationResult({
   );
 }
 
+function StoppedFor({ since, exact }: { since: number; exact: boolean }) {
+  const t = useT();
+  const now = useNow();
+  return <>{t.train.stoppedFor.replace('{time}', formatStoppedFor(since, exact, now))}</>;
+}
+
 function TrainResult({
   train,
   driverName,
@@ -293,8 +300,12 @@ function TrainResult({
         </span>
       </span>
 
-      <span className="tabular shrink-0 text-[11px] text-muted-foreground">
-        {Math.round(train.velocity)} km/h
+      <span className="tabular shrink-0 text-right text-[11px] text-muted-foreground">
+        {train.stoppedSince !== null ? (
+          <StoppedFor since={train.stoppedSince} exact={train.stoppedSinceExact} />
+        ) : (
+          `${Math.round(train.velocity)} km/h`
+        )}
       </span>
     </button>
   );

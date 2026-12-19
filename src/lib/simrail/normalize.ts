@@ -85,6 +85,8 @@ export function normalizeTrain(raw: RawTrain): Train {
     timetableIndex: d.VDDelayedTimetableIndex,
     nextSignal: parseSignalRef(d.SignalInFront, d.DistanceToSignalInFront, d.SignalInFrontSpeed),
     bearing: null,
+    stoppedSince: null,
+    stoppedSinceExact: false,
   };
 }
 
@@ -106,6 +108,54 @@ export function applyPositions(trains: Train[], positions: RawTrainPosition[]): 
       velocity: Math.max(0, Math.round(update.Velocity)),
     };
   });
+}
+
+/** When this page first saw each standing train stop. */
+export interface StopState {
+  /** Sample time of the previous call, to tell a continuous feed from a gap. */
+  lastSampleAt: number | null;
+  stops: Map<string, { since: number; exact: boolean }>;
+  /** Trains present in the previous sample, moving or not. */
+  seen: Set<string>;
+}
+
+export const EMPTY_STOP_STATE: StopState = { lastSampleAt: null, stops: new Map(), seen: new Set() };
+
+/** Below this a train counts as standing (velocities arrive rounded to km/h). */
+const STOPPED_KMH = 1;
+
+/**
+ * Tracks how long each train has been standing still.
+ *
+ * Pure, like `trackHeadings`: `sampleAt` is when the data was fetched. A stop
+ * is exact only if the previous sample was recent (no hidden-tab gap) and
+ * showed the train; otherwise the train may have stopped earlier, unseen.
+ */
+export function trackStops(
+  trains: Train[],
+  previous: StopState,
+  sampleAt: number,
+  maxGapMs: number,
+): { trains: Train[]; state: StopState } {
+  const continuous =
+    previous.lastSampleAt !== null && sampleAt - previous.lastSampleAt <= maxGapMs;
+  const stops = new Map<string, { since: number; exact: boolean }>();
+  const seen = new Set<string>();
+
+  const out = trains.map((train) => {
+    seen.add(train.id);
+    if (train.velocity >= STOPPED_KMH) {
+      return train.stoppedSince === null ? train : { ...train, stoppedSince: null, stoppedSinceExact: false };
+    }
+    const entry = previous.stops.get(train.id) ?? {
+      since: sampleAt,
+      exact: continuous && previous.seen.has(train.id),
+    };
+    stops.set(train.id, entry);
+    return { ...train, stoppedSince: entry.since, stoppedSinceExact: entry.exact };
+  });
+
+  return { trains: out, state: { lastSampleAt: sampleAt, stops, seen } };
 }
 
 /** Where a train's current heading was measured from. */

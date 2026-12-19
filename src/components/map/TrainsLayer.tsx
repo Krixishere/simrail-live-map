@@ -6,6 +6,7 @@ import { useMap } from 'react-leaflet';
 
 import type { SteamProfile, Train } from '@/lib/simrail/types';
 import { distanceMeters } from '@/lib/simrail/geo';
+import { formatStoppedFor } from '@/lib/utils';
 import { botAvatarSvg, escapeHtml, safeImageUrl } from './icons';
 
 /**
@@ -33,7 +34,7 @@ export interface TrainsLayerProps {
   lightBasemap: boolean;
   /** Length of the glide between two position samples — the poll interval. */
   moveDurationMs: number;
-  labels: { player: string; bot: string };
+  labels: { player: string; bot: string; stoppedFor: string };
   onSelectTrain: (train: Train) => void;
 }
 
@@ -69,8 +70,17 @@ function tooltipHtml(train: Train, labels: TrainsLayerProps['labels']): string {
   return `<div class="flex flex-col gap-0.5">
     <span class="font-medium">${escapeHtml(train.number)} · ${escapeHtml(train.name)}</span>
     <span class="opacity-65">${escapeHtml(train.startStation)} → ${escapeHtml(train.endStation)}</span>
-    <span class="opacity-65">${train.velocity} km/h · ${train.isPlayer ? labels.player : labels.bot}</span>
+    <span class="opacity-65">${escapeHtml(motionText(train, labels))} · ${train.isPlayer ? labels.player : labels.bot}</span>
   </div>`;
+}
+
+/** Speed while moving, "Stopped for 7 min" while standing. */
+function motionText(train: Train, labels: TrainsLayerProps['labels']): string {
+  if (train.stoppedSince === null) return `${train.velocity} km/h`;
+  return labels.stoppedFor.replace(
+    '{time}',
+    formatStoppedFor(train.stoppedSince, train.stoppedSinceExact, Date.now()),
+  );
 }
 
 function buildElement(): Omit<Entry, 'marker' | 'train' | 'isPlayer' | 'avatarUrl' | 'rotation'> {
@@ -342,8 +352,17 @@ function updateEntry(
 
   if (label.textContent !== train.number) label.textContent = train.number;
 
-  const moving = train.velocity > 1;
-  const speedText = moving ? String(train.velocity) : '';
+  // Speed while moving; while standing, for how long (from a minute up, so
+  // a station stop doesn't flash a badge for a few seconds).
+  let speedText = '';
+  let stopped = false;
+  if (train.stoppedSince === null) {
+    speedText = train.velocity > 1 ? String(train.velocity) : '';
+  } else if (Date.now() - train.stoppedSince >= 60_000) {
+    speedText = formatStoppedFor(train.stoppedSince, train.stoppedSinceExact, Date.now());
+    stopped = true;
+  }
   if (speed.textContent !== speedText) speed.textContent = speedText;
-  speed.hidden = !moving;
+  speed.classList.toggle('is-stopped', stopped);
+  speed.hidden = speedText === '';
 }

@@ -75,6 +75,7 @@ export const en: Dictionary = {
     madeBy: 'Made by',
   },
   train: {
+    stoppedFor: 'Stopped for {time}',
     player: 'Player',
     bot: 'Bot',
     xbox: 'Xbox player',
@@ -150,6 +151,7 @@ export const en: Dictionary = {
     clearDesc: 'Line speed — no restriction indicated.',
     unknownDesc: 'No reading reported for this signal.',
     vmax: 'Line speed',
+    classNote: 'PKP’s Ie-1 rulebook has no separate aspect for {speed} km/h, so the signal shows {code}.',
   },
   cargo: {
     label: 'Cargo',

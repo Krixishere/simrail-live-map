@@ -18,8 +18,11 @@ import {
   normalizeStation,
   normalizeTimetable,
   normalizeTrain,
+  EMPTY_STOP_STATE,
   trackHeadings,
+  trackStops,
   type HeadingState,
+  type StopState,
 } from './normalize';
 import type { Delay, Server, Station, SteamProfile, Train } from './types';
 import { isValidPosition } from './geo';
@@ -111,20 +114,23 @@ export function useStations(server: string | null) {
  */
 export function useTrains(server: string | null) {
   const headings = useRef(new Map<string, HeadingState>());
+  const stops = useRef<StopState>(EMPTY_STOP_STATE);
 
   useEffect(() => {
     headings.current = new Map();
+    stops.current = EMPTY_STOP_STATE;
   }, [server]);
 
   const trainsQuery = useSWR(
     server ? ['trains', server] : null,
-    ([, code]) => fetchTrains(code).then((raw) => raw.map(normalizeTrain)),
+    ([, code]) =>
+      fetchTrains(code).then((raw) => ({ trains: raw.map(normalizeTrain), at: Date.now() })),
     { ...swrOptions, refreshInterval: POLL_INTERVALS.trains, revalidateOnFocus: true },
   );
 
   const positionsQuery = useSWR(
     server ? ['positions', server] : null,
-    ([, code]) => fetchPositions(code),
+    ([, code]) => fetchPositions(code).then((positions) => ({ positions, at: Date.now() })),
     { ...swrOptions, refreshInterval: POLL_INTERVALS.positions, revalidateOnFocus: true },
   );
 
@@ -147,21 +153,34 @@ export function useTrains(server: string | null) {
   }, []);
 
   const tracked = useMemo(() => {
-    const base = trainsQuery.data ?? [];
-    if (base.length === 0) return { trains: [] as Train[], state: new Map<string, HeadingState>() };
+    const base = trainsQuery.data?.trains ?? [];
+    if (base.length === 0) {
+      return { trains: [] as Train[], headings: new Map<string, HeadingState>(), stops: EMPTY_STOP_STATE };
+    }
 
-    const merged = (
-      positionsQuery.data ? applyPositions(base, positionsQuery.data) : base
-    ).filter((train) => isValidPosition(train.position));
+    const positions = positionsQuery.data;
+    const merged = (positions ? applyPositions(base, positions.positions) : base).filter((train) =>
+      isValidPosition(train.position),
+    );
+    const sampleAt = Math.max(positions?.at ?? 0, trainsQuery.data?.at ?? 0);
 
     // Read, never written, during render: the effect below commits the new
     // state once this frame is rendered.
     // eslint-disable-next-line react-hooks/refs
-    return trackHeadings(merged, headings.current);
+    const withHeadings = trackHeadings(merged, headings.current);
+    const withStops = trackStops(
+      withHeadings.trains,
+      // eslint-disable-next-line react-hooks/refs
+      stops.current,
+      sampleAt,
+      POLL_INTERVALS.positions * 3,
+    );
+    return { trains: withStops.trains, headings: withHeadings.state, stops: withStops.state };
   }, [trainsQuery.data, positionsQuery.data]);
 
   useEffect(() => {
-    headings.current = tracked.state;
+    headings.current = tracked.headings;
+    stops.current = tracked.stops;
   }, [tracked]);
 
   return {

@@ -76,6 +76,7 @@ export const es: Dictionary = {
     madeBy: 'Creado por',
   },
   train: {
+    stoppedFor: 'Detenido desde hace {time}',
     player: 'Jugador',
     bot: 'Bot',
     xbox: 'Jugador de Xbox',
@@ -151,6 +152,7 @@ export const es: Dictionary = {
     clearDesc: 'Velocidad de la línea — sin restricción.',
     unknownDesc: 'Sin lectura para esta señal.',
     vmax: 'Velocidad de la línea',
+    classNote: 'La instrucción Ie-1 de PKP no tiene un aspecto propio para {speed} km/h, por eso el semáforo muestra {code}.',
   },
   cargo: {
     label: 'Carga',

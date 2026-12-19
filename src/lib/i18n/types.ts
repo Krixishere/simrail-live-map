@@ -78,6 +78,8 @@ export interface Dictionary {
     madeBy: string;
   };
   train: {
+    /** `{time}` is filled in, e.g. "Stopped for 7 min". */
+    stoppedFor: string;
     player: string;
     bot: string;
     xbox: string;
@@ -153,6 +155,8 @@ export interface Dictionary {
     clearDesc: string;
     unknownDesc: string;
     vmax: string;
+    /** `{speed}` and `{code}` are filled in: a reading drawn as its Ie-1 class. */
+    classNote: string;
   };
   cargo: {
     label: string;

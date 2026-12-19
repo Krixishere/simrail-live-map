@@ -109,7 +109,10 @@ export default function LiveMap({
     [stations],
   );
 
-  const trainLabels = useMemo(() => ({ player: t.train.player, bot: t.train.bot }), [t]);
+  const trainLabels = useMemo(
+    () => ({ player: t.train.player, bot: t.train.bot, stoppedFor: t.train.stoppedFor }),
+    [t],
+  );
 
   return (
     <MapContainer

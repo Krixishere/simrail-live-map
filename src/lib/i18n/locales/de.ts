@@ -76,6 +76,7 @@ export const de: Dictionary = {
     madeBy: 'Erstellt von',
   },
   train: {
+    stoppedFor: 'Steht seit {time}',
     player: 'Spieler',
     bot: 'Bot',
     xbox: 'Xbox-Spieler',
@@ -151,6 +152,7 @@ export const de: Dictionary = {
     clearDesc: 'Streckengeschwindigkeit — keine Einschränkung.',
     unknownDesc: 'Keine Meldung für dieses Signal.',
     vmax: 'Streckengeschwindigkeit',
+    classNote: 'Die PKP-Vorschrift Ie-1 kennt kein eigenes Signalbild für {speed} km/h, daher wird {code} gezeigt.',
   },
   cargo: {
     label: 'Ladung',

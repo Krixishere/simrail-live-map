@@ -75,6 +75,7 @@ export const uk: Dictionary = {
     madeBy: 'Створено',
   },
   train: {
+    stoppedFor: 'Стоїть {time}',
     player: 'Гравець',
     bot: 'Бот',
     xbox: 'Гравець Xbox',
@@ -150,6 +151,7 @@ export const uk: Dictionary = {
     clearDesc: 'Швидкість перегону — без обмежень.',
     unknownDesc: 'Для цього світлофора немає даних.',
     vmax: 'Швидкість перегону',
+    classNote: 'Інструкція PKP Ie-1 не має окремого сигналу для {speed} км/год, тому семафор показує {code}.',
   },
   cargo: {
     label: 'Вантаж',

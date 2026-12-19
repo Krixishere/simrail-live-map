@@ -76,6 +76,7 @@ export const pl: Dictionary = {
     madeBy: 'Stworzone przez',
   },
   train: {
+    stoppedFor: 'Stoi od {time}',
     player: 'Gracz',
     bot: 'Bot',
     xbox: 'Gracz Xbox',
@@ -151,6 +152,7 @@ export const pl: Dictionary = {
     clearDesc: 'Jazda z największą dozwoloną prędkością — bez ograniczeń.',
     unknownDesc: 'Brak odczytu dla tego semafora.',
     vmax: 'Prędkość szlakowa',
+    classNote: 'Instrukcja Ie-1 nie ma osobnego sygnału dla {speed} km/h, więc semafor pokazuje {code}.',
   },
   cargo: {
     label: 'Ładunek',

@@ -226,19 +226,24 @@ the same derivation and the breakpoints agree, which is good convergent
 evidence they're right — two implementations arrived at 40/50/60/100/130
 starting from different data samples.
 
-**Derived, and admittedly uncertain:** the *lamp configuration* for the five
-intermediate classes. `Instrukcja Ie-1` is the authority on what a real PKP
-semaphore shows for each of them, and no freely accessible transcription of it
-was found while building this. What's solid — a single red for stop, a single
-green for line speed, a five-chamber head with hooded lenses — is drawn
-faithfully in `components/signals/Semaphore.tsx`. For the rest, rather than
-invent five distinct hardware configurations with no way to verify them, the
-component groups 40/50/60 into one "heavy restriction" look and 100/130 into
-lighter ones — three visual bands standing in for seven data-accurate states.
-The exact km/h value is never hidden by this simplification: it's always shown
-as text (and drives the map's dot colour and the legend) regardless of which
-lamp pattern the graphic falls back to. If you have the Ie-1 tables, correcting
-`ASPECT_LAMPS` to show all seven distinctly is a single-object change.
+**Lamp patterns from PKP PLK's Ie-1:** the semaphore graphic follows
+instruction Ie-1 (E-1), version in force from 2026-01-17, as published on
+plk-sa.pl. Ie-1 signals exactly three restricted speeds, so each reading is
+drawn as the aspect of the class that contains it:
+
+| Reading | Drawn as | Lamps |
+|---|---|---|
+| 0 | S 1 | red |
+| 40 | S 10 | green + lower orange |
+| 50, 60 | S 10a | green + lower orange + orange light strip |
+| 80, 100 | S 6 | green + lower orange + green light strip |
+| 130, line speed | S 2 | green |
+
+The API says nothing about the signal *after* this one, so restrictions are
+drawn in their "…then line speed" form rather than guessing one of the
+flashing variants that preview the next signal (S 3–S 5, S 7–S 9,
+S 11–S 13a). The exact km/h value is always shown as text, and the panel says
+when a reading has no aspect of its own in Ie-1.
 
 **Real position where it's known, estimated otherwise:**
 `lib/simrail/data/signals.json` is vendored from `simrail/map-v2` (AGPL-3.0) —

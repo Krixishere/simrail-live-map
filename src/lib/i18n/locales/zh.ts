@@ -75,6 +75,7 @@ export const zh: Dictionary = {
     madeBy: '制作者',
   },
   train: {
+    stoppedFor: '已停车 {time}',
     player: '玩家',
     bot: '机器人',
     xbox: 'Xbox 玩家',
@@ -150,6 +151,7 @@ export const zh: Dictionary = {
     clearDesc: '按线路速度运行 — 无限制。',
     unknownDesc: '该信号机没有读数。',
     vmax: '线路速度',
+    classNote: 'PKP Ie-1 规程没有 {speed} km/h 的单独信号显示，因此信号机显示 {code}。',
   },
   cargo: {
     label: '货物',
