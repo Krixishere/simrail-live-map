@@ -42,6 +42,7 @@ export const fr: Dictionary = {
     loading: 'En attente de ce train…',
   },
   layers: {
+    legend: 'Légende',
     menuTitle: 'Calques',
     stations: 'Gares',
     bots: 'Trains bots',
@@ -224,5 +225,13 @@ export const fr: Dictionary = {
     loadingNetwork: 'Chargement du réseau…',
     onSite: 'sur le site',
     onSiteTitle: 'Personnes qui ont cette carte ouverte en ce moment',
+  },
+  watched: {
+    button: 'Populaire',
+    title: 'Les plus regardés',
+    hint: 'Trains et gares que les gens ont ouverts en ce moment sur {server}.',
+    empty: 'Personne ne regarde de train ni de gare sur ce serveur pour l’instant. Ouvrez-en un sur la carte et il apparaîtra ici.',
+    viewersTitle: 'Nombre de personnes qui l’ont ouvert en ce moment',
+    watchingNow: 'Spectateurs : {n}',
   },
 };

@@ -42,6 +42,7 @@ export const de: Dictionary = {
     loading: 'Warte auf diesen Zug…',
   },
   layers: {
+    legend: 'Legende',
     menuTitle: 'Ebenen',
     stations: 'Bahnhöfe',
     bots: 'Bot-Züge',
@@ -224,5 +225,13 @@ export const de: Dictionary = {
     loadingNetwork: 'Netz wird geladen…',
     onSite: 'auf der Seite',
     onSiteTitle: 'So viele Leute haben diese Karte gerade offen',
+  },
+  watched: {
+    button: 'Beliebt',
+    title: 'Am meisten angesehen',
+    hint: 'Züge und Bahnhöfe, die Leute gerade auf {server} geöffnet haben.',
+    empty: 'Gerade schaut sich niemand einen Zug oder Bahnhof auf diesem Server an. Öffne einen auf der Karte, dann erscheint er hier.',
+    viewersTitle: 'So viele Leute haben das gerade geöffnet',
+    watchingNow: 'Schauen gerade zu: {n}',
   },
 };

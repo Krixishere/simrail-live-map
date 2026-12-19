@@ -12,6 +12,7 @@ import { TrainSheet } from '@/components/panels/TrainSheet';
 import { StationSheet } from '@/components/panels/StationSheet';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/primitives';
+import { MostWatched } from '@/components/MostWatched';
 import {
   Select,
   SelectContent,
@@ -36,6 +37,7 @@ import { SERVER_CODE_PATTERN } from '@/lib/simrail/endpoints';
 import type { LatLng, Station, Train } from '@/lib/simrail/types';
 import { useT } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
+import { useWatch } from '@/lib/presence';
 
 /**
  * Leaflet reads `window` during module evaluation, so the map must never be
@@ -175,6 +177,17 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   const selectedStation = useMemo(
     () => stations.find((s) => s.id === selectedStationId) ?? null,
     [stations, selectedStationId],
+  );
+
+  // Tell the presence server what this tab shows, for the most-watched list.
+  useWatch(
+    gateOpen || !serverCode
+      ? null
+      : {
+          server: serverCode,
+          kind: selectedTrainId ? 'train' : selectedStationId ? 'station' : undefined,
+          id: selectedTrainId ?? selectedStationId ?? undefined,
+        },
   );
 
   // Shared with the train panel through SWR's cache — one request, two users.
@@ -361,6 +374,13 @@ export function MapView({ initialServer }: MapViewProps = {}) {
                   getGameTime={getGameTime}
                 />
               </div>
+              <MostWatched
+                serverCode={serverCode}
+                trains={trains}
+                stations={stations}
+                onSelectTrain={handleSelectTrain}
+                onSelectStation={handleSelectStation}
+              />
               <LayersMenu layers={layers} onChange={setLayers} />
               <SettingsMenu />
             </div>

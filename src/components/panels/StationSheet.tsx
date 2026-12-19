@@ -11,6 +11,7 @@ import {
   Copy,
   Crosshair,
   ExternalLink,
+  Eye,
   MapPin,
   Signal,
   User,
@@ -36,6 +37,7 @@ import { useStationBoard } from '@/lib/simrail/hooks';
 import { distanceMeters } from '@/lib/simrail/geo';
 import { leadVehicle } from '@/lib/simrail/vehicles';
 import { useT } from '@/lib/i18n';
+import { useViewers } from '@/lib/presence';
 import { useNow } from '@/lib/useNow';
 import { cn, formatDistance, formatTime, initials } from '@/lib/utils';
 
@@ -193,6 +195,7 @@ function StationHeader({
   );
   const [active, setActive] = useState(0);
   const reduceMotion = useReducedMotion();
+  const viewers = useViewers('station', station.id);
 
   return (
     <header className="shrink-0">
@@ -274,6 +277,16 @@ function StationHeader({
             </TooltipTrigger>
             <TooltipContent>{t.station.difficultyTip}</TooltipContent>
           </Tooltip>
+
+          {viewers !== null && viewers > 1 && (
+            <span
+              className="tabular flex items-center gap-1 text-[11px] font-medium text-board-ink/75"
+              title={t.watched.viewersTitle}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              {t.watched.watchingNow.replace('{n}', String(viewers))}
+            </span>
+          )}
 
           <Button
             size="sm"

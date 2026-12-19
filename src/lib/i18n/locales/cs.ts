@@ -41,6 +41,7 @@ export const cs: Dictionary = {
     loading: 'Čekání na tento vlak…',
   },
   layers: {
+    legend: 'Legenda',
     menuTitle: 'Vrstvy',
     stations: 'Stanice',
     bots: 'Vlaky botů',
@@ -223,5 +224,13 @@ export const cs: Dictionary = {
     loadingNetwork: 'Načítání sítě…',
     onSite: 'na webu',
     onSiteTitle: 'Tolik lidí má teď tuto mapu otevřenou',
+  },
+  watched: {
+    button: 'Oblíbené',
+    title: 'Nejsledovanější',
+    hint: 'Vlaky a stanice, které mají lidé právě otevřené na {server}.',
+    empty: 'Na tomto serveru teď nikdo nesleduje vlak ani stanici. Otevři nějaký na mapě a objeví se tady.',
+    viewersTitle: 'Tolik lidí to má právě otevřené',
+    watchingNow: 'Právě sleduje: {n}',
   },
 };

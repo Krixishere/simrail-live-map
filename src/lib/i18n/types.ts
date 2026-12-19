@@ -44,6 +44,8 @@ export interface Dictionary {
     loading: string;
   };
   layers: {
+    /** Heading over the line keys. */
+    legend: string;
     menuTitle: string;
     stations: string;
     bots: string;
@@ -241,6 +243,19 @@ export interface Dictionary {
     onSite: string;
     /** Tooltip explaining that number. */
     onSiteTitle: string;
+  };
+  /** The most-watched trains and stations on a server. */
+  watched: {
+    /** Short header button label. */
+    button: string;
+    title: string;
+    /** `{server}` is the server code. */
+    hint: string;
+    empty: string;
+    /** Tooltip on a viewer count. */
+    viewersTitle: string;
+    /** In a train or station panel; `{n}` people, this tab included. */
+    watchingNow: string;
   };
 }
 

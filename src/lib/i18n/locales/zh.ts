@@ -41,6 +41,7 @@ export const zh: Dictionary = {
     loading: '正在等待该列车…',
   },
   layers: {
+    legend: '图例',
     menuTitle: '图层',
     stations: '车站',
     bots: '机器人列车',
@@ -223,5 +224,13 @@ export const zh: Dictionary = {
     loadingNetwork: '正在加载路网…',
     onSite: '人在线',
     onSiteTitle: '此刻打开这张地图的人数',
+  },
+  watched: {
+    button: '热门',
+    title: '最多人在看',
+    hint: '大家此刻在 {server} 上打开的列车和车站。',
+    empty: '这个服务器上暂时没人在看列车或车站。在地图上打开一个，它就会出现在这里。',
+    viewersTitle: '此刻打开它的人数',
+    watchingNow: '正在看：{n}',
   },
 };

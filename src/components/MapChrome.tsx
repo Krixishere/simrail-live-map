@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 import { Badge, Separator } from '@/components/ui/primitives';
-import { Switch } from '@/components/ui/switch';
+import { HeaderPopover, PopoverSection } from '@/components/ui/header-popover';
 import { useT } from '@/lib/i18n';
 import { useSiteOnline } from '@/lib/presence';
 import { cn, formatTime } from '@/lib/utils';
@@ -42,11 +42,20 @@ export interface LayerState {
   railwaySpeed: boolean;
 }
 
+type ToggleKey = keyof LayerState;
+
+interface ToggleItem {
+  key: ToggleKey;
+  label: string;
+  icon: React.ReactNode;
+  /** The colour the layer has on the map, used when it is on. */
+  color: string;
+}
+
 /**
- * Every layer toggle in one popover, grouped by source. This used to be two
- * rows of always-visible buttons in the header, which got long once the
- * station-tier and OpenRailwayMap toggles were added — a single menu keeps the
- * header short regardless of how many layers exist.
+ * Every layer toggle in one panel, grouped by source. Each switch is a tile
+ * tinted with the colour that layer has on the map, so the menu doubles as
+ * a key; the line legends follow for whichever line layers are on.
  */
 export function LayersMenu({
   layers,
@@ -56,120 +65,158 @@ export function LayersMenu({
   onChange: (next: LayerState) => void;
 }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
-
   const activeCount = Object.values(layers).filter(Boolean).length;
+  const toggle = (key: ToggleKey) => onChange({ ...layers, [key]: !layers[key] });
 
-  const simrailItems: { key: keyof LayerState; label: string; icon: React.ReactNode }[] = [
-    { key: 'stations', label: t.layers.stations, icon: <RadioTower className="h-3.5 w-3.5" /> },
-    { key: 'bots', label: t.layers.bots, icon: <Bot className="h-3.5 w-3.5" /> },
-    {
-      key: 'gameNetwork',
-      label: t.layers.gameNetwork,
-      icon: <Spline className="h-3.5 w-3.5" />,
-    },
-    {
-      key: 'nonPlayableStations',
-      label: t.layers.nonPlayableStations,
-      icon: <MapPinned className="h-3.5 w-3.5" />,
-    },
-    {
-      key: 'remoteStations',
-      label: t.layers.remoteStations,
-      icon: <Radio className="h-3.5 w-3.5" />,
-    },
-    {
-      key: 'trainRoute',
-      label: t.layers.trainRoute,
-      icon: <Route className="h-3.5 w-3.5" />,
-    },
+  const simrailItems: ToggleItem[] = [
+    { key: 'stations', label: t.layers.stations, icon: <RadioTower className="h-4 w-4" />, color: '#f59e0b' },
+    { key: 'bots', label: t.layers.bots, icon: <Bot className="h-4 w-4" />, color: '#94a3b8' },
+    { key: 'gameNetwork', label: t.layers.gameNetwork, icon: <Spline className="h-4 w-4" />, color: '#ffc21a' },
+    { key: 'trainRoute', label: t.layers.trainRoute, icon: <Route className="h-4 w-4" />, color: 'var(--accent-color, #38bdf8)' },
+    { key: 'nonPlayableStations', label: t.layers.nonPlayableStations, icon: <MapPinned className="h-4 w-4" />, color: '#a1a1aa' },
+    { key: 'remoteStations', label: t.layers.remoteStations, icon: <Radio className="h-4 w-4" />, color: '#2dd4bf' },
   ];
 
-  const osmItems: { key: 'railwayTracks' | 'railwaySignals' | 'railwaySpeed'; label: string }[] = [
-    { key: 'railwayTracks', label: t.layers.railwayTracks },
-    { key: 'railwaySignals', label: t.layers.railwaySignals },
-    { key: 'railwaySpeed', label: t.layers.railwaySpeed },
+  const osmItems: ToggleItem[] = [
+    { key: 'railwayTracks', label: t.layers.railwayTracks, icon: <OsmGlyph kind="tracks" />, color: '#f97316' },
+    { key: 'railwaySignals', label: t.layers.railwaySignals, icon: <OsmGlyph kind="signals" />, color: '#22c55e' },
+    { key: 'railwaySpeed', label: t.layers.railwaySpeed, icon: <OsmGlyph kind="speed" />, color: '#e879f9' },
   ];
+
+  const showLegend = layers.gameNetwork || layers.trainRoute;
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label={t.layers.menuTitle}
-        className={cn(
-          'glass flex h-[38px] items-center gap-1.5 rounded-xl px-3 text-xs font-medium transition-colors',
-          open ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-        )}
-      >
-        <Layers className="h-4 w-4" />
-        <span className="hidden sm:inline">{t.layers.menuTitle}</span>
-        <span className="tabular grid h-4 min-w-4 place-items-center rounded-full bg-foreground/10 px-1 text-[10px]">
-          {activeCount}
+    <HeaderPopover
+      title={t.layers.menuTitle}
+      trigger={() => (
+        <>
+          <Layers className="h-4 w-4" />
+          <span className="hidden sm:inline">{t.layers.menuTitle}</span>
+          <span className="tabular grid h-4 min-w-4 place-items-center rounded-full bg-foreground/10 px-1 text-[10px]">
+            {activeCount}
+          </span>
+        </>
+      )}
+    >
+      {() => (
+        <div className="flex flex-col gap-4">
+          <PopoverSection label="SimRail">
+            <div className="grid grid-cols-2 gap-1.5">
+              {simrailItems.map((item) => (
+                <LayerTile key={item.key} item={item} on={layers[item.key]} onToggle={toggle} />
+              ))}
+            </div>
+          </PopoverSection>
+
+          {showLegend && (
+            <PopoverSection label={t.layers.legend}>
+              <div className="flex flex-col gap-2 rounded-xl bg-secondary/50 px-3 py-2.5">
+                {layers.gameNetwork && <NetworkLegend />}
+                {layers.trainRoute && <RouteLegend />}
+              </div>
+            </PopoverSection>
+          )}
+
+          <PopoverSection label="OpenRailwayMap">
+            <div className="grid grid-cols-3 gap-1.5">
+              {osmItems.map((item) => (
+                <LayerTile key={item.key} item={item} on={layers[item.key]} onToggle={toggle} compact />
+              ))}
+            </div>
+            <p className="text-[10.5px] leading-relaxed text-muted-foreground">{t.layers.osmCaveat}</p>
+          </PopoverSection>
+        </div>
+      )}
+    </HeaderPopover>
+  );
+}
+
+function LayerTile({
+  item,
+  on,
+  onToggle,
+  compact = false,
+}: {
+  item: ToggleItem;
+  on: boolean;
+  onToggle: (key: ToggleKey) => void;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onToggle(item.key)}
+      className={cn(
+        'group relative flex min-h-[4.25rem] flex-col items-start justify-between gap-2 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        on ? 'text-foreground' : 'border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground',
+      )}
+      style={
+        on
+          ? {
+              borderColor: `color-mix(in srgb, ${item.color} 55%, transparent)`,
+              background: `color-mix(in srgb, ${item.color} 13%, transparent)`,
+            }
+          : undefined
+      }
+    >
+      <span className="flex w-full items-center justify-between">
+        <span
+          className={cn(
+            'grid h-7 w-7 place-items-center rounded-lg transition-colors',
+            on ? 'text-black/80' : 'bg-foreground/[0.07]',
+          )}
+          style={on ? { background: item.color } : undefined}
+        >
+          {item.icon}
         </span>
-      </button>
+        {/* The state as a lamp, read at a glance without parsing colours. */}
+        <span
+          className={cn(
+            'h-2 w-2 rounded-full transition-colors',
+            on ? 'bg-signal-clear shadow-[0_0_6px] shadow-signal-clear' : 'bg-foreground/20',
+          )}
+        />
+      </span>
+      <span className={cn('font-medium leading-tight', compact ? 'text-[11px]' : 'text-[12.5px]')}>
+        {item.label}
+      </span>
+    </button>
+  );
+}
 
-      <AnimatePresence>
-        {open && (
-          <>
-            <div className="fixed inset-0 z-[1450]" onClick={() => setOpen(false)} />
-
-            <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="glass absolute right-0 top-[calc(100%+8px)] z-[1500] w-[16rem] rounded-xl p-3.5 shadow-2xl"
-            >
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                SimRail
-              </p>
-              <div className="flex flex-col gap-0.5">
-                {simrailItems.map(({ key, label, icon }) => (
-                  <div key={key}>
-                    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm transition-colors hover:bg-white/[0.04]">
-                      <span className="text-muted-foreground">{icon}</span>
-                      <span className="flex-1">{label}</span>
-                      <Switch
-                        checked={layers[key]}
-                        onCheckedChange={(checked) => onChange({ ...layers, [key]: checked })}
-                      />
-                    </label>
-                    {/* Each legend right under the toggle it explains. */}
-                    {key === 'gameNetwork' && layers.gameNetwork && <NetworkLegend />}
-                    {key === 'trainRoute' && layers.trainRoute && <RouteLegend />}
-                  </div>
-                ))}
-              </div>
-
-              <Separator className="my-3" />
-
-              <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                OpenRailwayMap
-              </p>
-              <p className="mb-2 text-[10px] leading-relaxed text-muted-foreground/70">
-                {t.layers.osmCaveat}
-              </p>
-              <div className="flex flex-col gap-0.5">
-                {osmItems.map(({ key, label }) => (
-                  <label
-                    key={key}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm transition-colors hover:bg-white/[0.04]"
-                  >
-                    <span className="flex-1">{label}</span>
-                    <Switch
-                      checked={layers[key]}
-                      onCheckedChange={(checked) => onChange({ ...layers, [key]: checked })}
-                    />
-                  </label>
-                ))}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </div>
+/** Small pictures of what each OpenRailwayMap layer draws. */
+function OsmGlyph({ kind }: { kind: 'tracks' | 'signals' | 'speed' }) {
+  if (kind === 'signals') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="5" y="1" width="6" height="11" rx="3" fill="currentColor" opacity="0.85" />
+        <circle cx="8" cy="4.2" r="1.4" fill="#ef4444" />
+        <circle cx="8" cy="8.6" r="1.4" fill="#22c55e" />
+        <rect x="7.25" y="12" width="1.5" height="3.5" fill="currentColor" opacity="0.85" />
+      </svg>
+    );
+  }
+  if (kind === 'speed') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <defs>
+          <linearGradient id="osm-speed" x1="0" x2="1">
+            <stop offset="0" stopColor="#2563eb" />
+            <stop offset="0.5" stopColor="#16a34a" />
+            <stop offset="1" stopColor="#dc2626" />
+          </linearGradient>
+        </defs>
+        <path d="M1.5 12.5 C 5 12.5, 6 4, 14.5 3.5" stroke="url(#osm-speed)" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M1.5 13 L14.5 3" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M1.5 13 L14.5 3" stroke="#f97316" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -177,7 +224,7 @@ export function LayersMenu({
 function NetworkLegend() {
   const t = useT();
   return (
-    <div className="mb-1.5 ml-8 flex flex-col gap-1 text-[10px] text-muted-foreground">
+    <div className="flex flex-col gap-1 text-[11px] text-muted-foreground">
       <span className="flex items-center gap-2">
         <svg width="22" height="8" aria-hidden="true">
           <line x1="1" y1="4" x2="21" y2="4" stroke="rgb(10 16 25 / 0.75)" strokeWidth="6" strokeLinecap="round" />
@@ -204,7 +251,7 @@ function RouteLegend() {
     { label: t.layers.routePassed, stroke: 'currentColor', dash: undefined, opacity: 0.35 },
   ];
   return (
-    <div className="mb-1.5 ml-8 flex flex-col gap-1 text-[10px] text-muted-foreground">
+    <div className="flex flex-col gap-1 text-[11px] text-muted-foreground">
       {items.map(({ label, stroke, dash, opacity }) => (
         <span key={label} className="flex items-center gap-2">
           <svg width="22" height="6" aria-hidden="true">

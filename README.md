@@ -216,6 +216,18 @@ costs one request per visit. `worker/index.ts` is the Worker's entry point: it
 sends `/api/presence` there and everything else to the OpenNext handler.
 Under `next dev` there is no Worker, and the count is simply hidden.
 
+### Most watched
+
+The same socket also says which server the map shows and which train or
+station panel is open. The Durable Object keeps that on the socket
+(`serializeAttachment`, so it survives hibernation), counts viewers per server
+and sends each tab the top ten for its server, plus how many people share its
+open panel ("Watching now: 3" in the panel). Only ids travel: each tab looks
+the names up in its own live data and drops anything it does not know, so
+nobody can put text on other people's screens. Updates are batched over
+0.8 s. The flame button in the header opens the list; a click on an entry opens
+that train or station.
+
 ### Station panel: the dispatcher's board
 
 Clicking a station opens its departure and arrival board. SimRail has no

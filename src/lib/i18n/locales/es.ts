@@ -42,6 +42,7 @@ export const es: Dictionary = {
     loading: 'Esperando este tren…',
   },
   layers: {
+    legend: 'Leyenda',
     menuTitle: 'Capas',
     stations: 'Estaciones',
     bots: 'Trenes bot',
@@ -224,5 +225,13 @@ export const es: Dictionary = {
     loadingNetwork: 'Cargando la red…',
     onSite: 'en el sitio',
     onSiteTitle: 'Personas que tienen este mapa abierto ahora mismo',
+  },
+  watched: {
+    button: 'Popular',
+    title: 'Lo más visto',
+    hint: 'Trenes y estaciones que la gente tiene abiertos ahora en {server}.',
+    empty: 'Nadie está viendo un tren o una estación en este servidor todavía. Abre uno en el mapa y aparecerá aquí.',
+    viewersTitle: 'Personas que lo tienen abierto ahora',
+    watchingNow: 'Viendo ahora: {n}',
   },
 };

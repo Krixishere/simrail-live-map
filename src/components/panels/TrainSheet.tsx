@@ -9,6 +9,7 @@ import {
   Clock,
   Crosshair,
   ExternalLink,
+  Eye,
   Gamepad2,
   Gauge,
   Lock,
@@ -61,6 +62,7 @@ import {
 } from '@/lib/simrail/trainKind';
 import { aspectText, formatIndicatedSpeed } from '@/lib/simrail/signals';
 import { useT } from '@/lib/i18n';
+import { useViewers } from '@/lib/presence';
 import {
   cn,
   compassPoint,
@@ -104,6 +106,7 @@ export function TrainSheet({
   const consist = useMemo(() => (train ? parseConsist(train.vehicles) : []), [train]);
   const lead = useMemo(() => consist.find((v) => v.isTraction) ?? consist[0] ?? null, [consist]);
   const kind = useMemo(() => trainKind(train?.name, consist), [train?.name, consist]);
+  const viewers = useViewers('train', train?.id);
 
   return (
     <SidePanel open={Boolean(train)} onClose={onClose} label={train?.number ?? 'Train'}>
@@ -155,6 +158,12 @@ export function TrainSheet({
                 </Badge>
                 {train.inBorderStationArea && (
                   <Badge variant="outline">{t.train.outsideArea}</Badge>
+                )}
+                {viewers !== null && viewers > 1 && (
+                  <Badge variant="outline" className="tabular gap-1" title={t.watched.viewersTitle}>
+                    <Eye className="h-3 w-3 text-emerald-500" />
+                    {t.watched.watchingNow.replace('{n}', String(viewers))}
+                  </Badge>
                 )}
 
                 <div className="ml-auto flex items-center gap-1">
