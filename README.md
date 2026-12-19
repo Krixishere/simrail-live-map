@@ -31,6 +31,7 @@ Open <http://localhost:3000>. No API key is needed to run it.
 src/
 ├── app/
 │   ├── api/simrail/[resource]/route.ts   Allow-listed proxy for the SimRail API
+│   ├── api/simrail/board/route.ts        One station's departure/arrival board
 │   ├── api/steam/route.ts                SteamID → name + avatar
 │   ├── layout.tsx  page.tsx  globals.css
 ├── components/
@@ -39,8 +40,8 @@ src/
 │   ├── MapChrome.tsx          Header stats, layer toggles (incl. OSM overlay), legend, error banner
 │   ├── SettingsMenu.tsx       Theme, basemap, accent, language
 │   ├── LanguagePicker.tsx
-│   ├── map/                   Leaflet map, imperative train layer, route layer (+ markers.css)
-│   ├── panels/                Train and station detail Sheets
+│   ├── map/                   Leaflet map, imperative train layer, route and network layers (+ markers.css)
+│   ├── panels/                Train panel and station panel (dispatcher's board)
 │   ├── signals/               SVG semaphore
 │   ├── vehicles/              Real photo when available, generated illustration otherwise
 │   └── ui/                    shadcn-style primitives
@@ -59,7 +60,8 @@ src/
         ├── staticSignals.ts   Vendored real signal positions
         ├── staticStations.ts  Vendored non-playable/remote station lists
         ├── geo.ts             Bearings, projection, distance
-        ├── route.ts           Selected train's route along real track geometry
+        ├── route.ts           Selected train's route and the whole network, from real track geometry
+        ├── board.ts           Station departure/arrival board from all timetables
         └── data/              The five vendored JSON datasets — see below
 ```
 
@@ -143,6 +145,29 @@ loaded lazily on first selection. Sections that exist but aren't playable are
 dashed; pairs with no known geometry fall back to a dotted straight line. When
 nothing can be resolved, a short ray along the train's heading still shows
 which way it is going. It can be switched off under *Layers*.
+
+### SimRail network layer
+
+The same dataset also draws the whole in-game network (*Layers → SimRail
+network*, on by default): every line you can drive in board yellow, and the
+connecting stretches the game doesn't model as a dashed grey line. Real-world
+rail tiles from OpenRailwayMap show every line in Poland, so on their own they
+don't say where the game ends; with this layer on, those tiles are drawn in
+grey underneath it. The layer has its own pane below the overlay pane, so a
+selected train's route always stays on top.
+
+### Station panel: the dispatcher's board
+
+Clicking a station opens its departure and arrival board. SimRail has no
+per-station board, only every train's full timetable (`getAllTimetables`,
+several MB on a busy server), so `/api/simrail/board` downloads that once per
+edge-cache window and returns just the trains that call at, or pass, the
+station (`lib/simrail/board.ts`). A post that supervises halts along the line
+also lists trains passing those, marked "via …". In the browser each entry is
+joined with the live train list: its `VDDelayedTimetableIndex` says whether
+the train is still on its way, at the station, or gone, and the schedule at
+that index gives its current delay, the same way the train panel computes it.
+The board refreshes every minute and keeps only the last two trains that left.
 
 ---
 
@@ -298,7 +323,8 @@ render agree and hydration stays clean.
 `lib/theme/` holds three independent settings, all persisted:
 
 - **UI theme** — light or dark, seeded from `prefers-color-scheme`.
-- **Basemap** — dark, light, Voyager or terrain. Deliberately *not* tied to the
+- **Basemap** — dark, light, Voyager, terrain, satellite, OpenRailwayMap, or
+  satellite with OpenRailwayMap's tracks on top. Deliberately *not* tied to the
   UI theme: a light map with dark chrome is a legitimate daytime choice.
 - **Accent** — six presets plus a native colour input for anything custom.
 

@@ -50,6 +50,10 @@ export interface Dictionary {
     show: string;
     hide: string;
     railwayTracks: string;
+    /** SimRail's own lines, bright over greyed real-world rail. */
+    gameNetwork: string;
+    gameNetworkIn: string;
+    gameNetworkOut: string;
     railwaySignals: string;
     railwaySpeed: string;
     osmCaveat: string;
@@ -73,6 +77,7 @@ export interface Dictionary {
     mapTerrain: string;
     mapSatellite: string;
     mapOpenRailwayMap: string;
+    mapSatelliteRailway: string;
     accent: string;
     sourceCode: string;
     madeBy: string;
@@ -134,6 +139,28 @@ export interface Dictionary {
     prevPhoto: string;
     nextPhoto: string;
     photo: string;
+    departures: string;
+    arrivals: string;
+    colTime: string;
+    colTrain: string;
+    colTo: string;
+    colFrom: string;
+    colPlatform: string;
+    statusApproaching: string;
+    statusHere: string;
+    statusGone: string;
+    statusPlanned: string;
+    passing: string;
+    boardEmpty: string;
+    boardError: string;
+    inArea: string;
+    nextTrain: string;
+    /** `{min}` is filled in. */
+    inMin: string;
+    now: string;
+    gameTime: string;
+    /** `{point}`: a halt this post supervises. */
+    via: string;
   };
   signal: {
     stop: string;

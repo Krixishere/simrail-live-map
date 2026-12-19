@@ -83,7 +83,7 @@ export function SidePanel({ open, onClose, children, label }: SidePanelProps) {
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute right-4 top-4 z-10 rounded-md p-1.5 text-muted-foreground opacity-70 transition-all hover:bg-accent hover:opacity-100 focus:outline-none focus:ring-1 focus:ring-ring"
+              className="absolute right-4 top-4 z-10 rounded-md bg-card/75 p-1.5 text-muted-foreground backdrop-blur transition-all hover:bg-accent hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             >
               <X className="h-4 w-4" />
             </button>

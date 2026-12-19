@@ -185,6 +185,12 @@
   filter: var(--map-filter, none);
 }
 
+/* Real-world rail tiles under the SimRail network layer: grey and quieter, so
+   the game's own lines (drawn bright on top) are the ones that stand out. */
+.leaflet-layer.orm-muted {
+  filter: grayscale(1) contrast(0.85);
+}
+
 .leaflet-control-attribution {
   background: hsl(var(--background) / 0.75) !important;
   color: hsl(var(--muted-foreground)) !important;

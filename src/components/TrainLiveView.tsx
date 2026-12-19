@@ -75,6 +75,7 @@ export function TrainLiveView({ serverCode, trainNumber }: TrainLiveViewProps) {
           showRemoteStations={false}
           showTrainRoute
           selectedTimetable={rawTimetable}
+          showGameNetwork
           showRailwayTracks={false}
           showRailwaySignals={false}
           showRailwaySpeed={false}

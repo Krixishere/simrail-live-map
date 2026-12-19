@@ -7,6 +7,7 @@ import type {
   SimRailEnvelope,
   SteamProfile,
 } from './types';
+import type { StationBoard } from './board';
 
 /**
  * Typed client for our own proxy. Never talks to SimRail directly — see
@@ -101,6 +102,15 @@ export async function fetchGameTime(server: string, signal?: AbortSignal): Promi
 /** UTC offset in whole hours. */
 export async function fetchTimezone(server: string, signal?: AbortSignal): Promise<number> {
   return request<number>(`/api/simrail/timezone${qs({ server })}`, signal);
+}
+
+/** One station's slice of every timetable — see `lib/simrail/board.ts`. */
+export async function fetchStationBoard(
+  server: string,
+  station: string,
+  signal?: AbortSignal,
+): Promise<StationBoard> {
+  return request<StationBoard>(`/api/simrail/board${qs({ server, station })}`, signal);
 }
 
 /** Returns a bare array — this endpoint has no envelope. */

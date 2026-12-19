@@ -11,7 +11,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
  */
 
 export type ThemeMode = 'dark' | 'light';
-export type MapStyleId = 'dark' | 'light' | 'voyager' | 'terrain' | 'satellite' | 'openrailwaymap';
+export type MapStyleId =
+  | 'dark'
+  | 'light'
+  | 'voyager'
+  | 'terrain'
+  | 'satellite'
+  | 'openrailwaymap'
+  | 'satelliteRailway';
 
 export interface MapStyle {
   id: MapStyleId;
@@ -114,6 +121,18 @@ export const MAP_STYLES: Record<MapStyleId, MapStyle> = {
     background: '#f5f5f5',
     isLight: true,
     maxNativeZoom: 16,
+  },
+  satelliteRailway: {
+    id: 'satelliteRailway',
+    // OpenRailwayMap's tracks, stations and line numbers over aerial imagery.
+    url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
+    attribution:
+      '&copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics, and the GIS community',
+    overlayUrl: 'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
+    overlayAttribution: '&copy; <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>',
+    filter: 'brightness(0.9)',
+    background: '#0a0a0a',
+    isLight: false,
   },
 };
 

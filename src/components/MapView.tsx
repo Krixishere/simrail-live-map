@@ -79,6 +79,7 @@ export function MapView({ initialServer }: MapViewProps = {}) {
     nonPlayableStations: true,
     remoteStations: true,
     trainRoute: true,
+    gameNetwork: true,
     // Real-world OSM tiles: two extra full tile layers on every pan/zoom and a
     // lot of visual noise over the game network — opt-in, as documented.
     railwayTracks: false,
@@ -269,6 +270,7 @@ export function MapView({ initialServer }: MapViewProps = {}) {
               showNonPlayableStations={layers.nonPlayableStations}
               showRemoteStations={layers.remoteStations}
               showTrainRoute={layers.trainRoute}
+              showGameNetwork={layers.gameNetwork}
               selectedTimetable={selectedTimetable}
               showRailwayTracks={layers.railwayTracks}
               showRailwaySignals={layers.railwaySignals}
@@ -417,6 +419,9 @@ export function MapView({ initialServer }: MapViewProps = {}) {
               : undefined
           }
           nearbyTrains={nearbyTrains}
+          trains={trains}
+          serverCode={serverCode}
+          getGameTime={getGameTime}
           onClose={() => setSelectedStationId(null)}
           onFocus={(station) => setFocusTarget({ ...station.position })}
           onSelectTrain={handleSelectTrain}

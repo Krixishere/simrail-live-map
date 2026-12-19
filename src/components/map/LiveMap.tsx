@@ -23,6 +23,7 @@ import {
 } from './icons';
 import { TrainsLayer } from './TrainsLayer';
 import { TrainRouteLayer } from './TrainRouteLayer';
+import { GameNetworkLayer } from './GameNetworkLayer';
 
 /**
  * Leaflet map. Rendered client-only — Leaflet touches `window` at import time,
@@ -44,6 +45,8 @@ export interface LiveMapProps {
   showNonPlayableStations: boolean;
   showRemoteStations: boolean;
   showTrainRoute: boolean;
+  /** SimRail's own lines, bright, with real-world rail tiles greyed under them. */
+  showGameNetwork: boolean;
   /** OpenRailwayMap overlays — real-world data, independent of the SimRail layers above. */
   /** OpenRailwayMap's standard tiles, usable over any basemap (e.g. satellite). */
   showRailwayTracks: boolean;
@@ -77,6 +80,7 @@ export default function LiveMap({
   showNonPlayableStations,
   showRemoteStations,
   showTrainRoute,
+  showGameNetwork,
   showRailwayTracks,
   showRailwaySignals,
   showRailwaySpeed,
@@ -108,6 +112,11 @@ export default function LiveMap({
     () => [...new Set(stations.map((s) => s.name.toLowerCase()))].sort().join('|'),
     [stations],
   );
+
+  // With the game's own network drawn on top, real-world rail tiles are
+  // greyed out so the lines you can actually drive stand out from the rest.
+  const ormClass = showGameNetwork ? 'orm-muted' : 'orm-full';
+  const ormOpacity = showGameNetwork ? 0.6 : 1;
 
   const trainLabels = useMemo(
     () => ({ player: t.train.player, bot: t.train.bot, stoppedFor: t.train.stoppedFor }),
@@ -145,7 +154,9 @@ export default function LiveMap({
           plain base rather than used standalone. */}
       {style.overlayUrl && (
         <TileLayer
-          key={`${style.id}-overlay`}
+          key={`${style.id}-overlay-${ormClass}`}
+          className={style.overlayUrl.includes('openrailwaymap') ? ormClass : undefined}
+          opacity={style.overlayUrl.includes('openrailwaymap') ? ormOpacity : 1}
           url={style.overlayUrl}
           attribution={style.overlayAttribution}
           maxZoom={19}
@@ -165,6 +176,9 @@ export default function LiveMap({
       {/* The `openrailwaymap` style already draws these tiles as its overlay. */}
       {showRailwayTracks && !style.overlayUrl?.includes('openrailwaymap') && (
         <TileLayer
+          key={`orm-standard-${ormClass}`}
+          className={ormClass}
+          opacity={ormOpacity}
           url="https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>'
           bounds={OVERLAY_BOUNDS}
@@ -186,6 +200,8 @@ export default function LiveMap({
           updateWhenZooming={false}
         />
       )}
+
+      {showGameNetwork && <GameNetworkLayer lightBasemap={style.isLight} />}
 
       <ZoomControl position="bottomright" />
       <FocusController target={focusTarget} />

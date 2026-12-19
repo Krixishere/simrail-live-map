@@ -34,6 +34,7 @@ export function SettingsMenu() {
     terrain: t.settings.mapTerrain,
     satellite: t.settings.mapSatellite,
     openrailwaymap: t.settings.mapOpenRailwayMap,
+    satelliteRailway: t.settings.mapSatelliteRailway,
   };
 
   return (
@@ -92,6 +93,8 @@ export function SettingsMenu() {
                       onClick={() => setMapStyle(id)}
                       className={cn(
                         'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors',
+                        // The one long name gets the full row rather than an ellipsis.
+                        id === 'satelliteRailway' && 'col-span-2',
                         mapStyle === id
                           ? 'border-ring/50 bg-white/[0.07] text-foreground'
                           : 'border-border text-muted-foreground hover:bg-white/[0.04]',

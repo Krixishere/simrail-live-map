@@ -2,7 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Layers, MapPinned, Radio, RadioTower, Route, TrainFront, Users } from 'lucide-react';
+import {
+  Bot,
+  Layers,
+  MapPinned,
+  Radio,
+  RadioTower,
+  Route,
+  Spline,
+  TrainFront,
+  Users,
+} from 'lucide-react';
 
 import { Badge, Separator } from '@/components/ui/primitives';
 import { Switch } from '@/components/ui/switch';
@@ -21,6 +31,8 @@ export interface LayerState {
   remoteStations: boolean;
   /** Line along the selected train's path — see `TrainRouteLayer`. */
   trainRoute: boolean;
+  /** SimRail's own lines, bright, with real-world rail greyed — `GameNetworkLayer`. */
+  gameNetwork: boolean;
   /** OpenRailwayMap overlay — real-world OSM rail data, not SimRail-specific. */
   /** OpenRailwayMap's standard map (tracks, lines, stations) over any basemap. */
   railwayTracks: boolean;
@@ -49,6 +61,11 @@ export function LayersMenu({
   const simrailItems: { key: keyof LayerState; label: string; icon: React.ReactNode }[] = [
     { key: 'stations', label: t.layers.stations, icon: <RadioTower className="h-3.5 w-3.5" /> },
     { key: 'bots', label: t.layers.bots, icon: <Bot className="h-3.5 w-3.5" /> },
+    {
+      key: 'gameNetwork',
+      label: t.layers.gameNetwork,
+      icon: <Spline className="h-3.5 w-3.5" />,
+    },
     {
       key: 'nonPlayableStations',
       label: t.layers.nonPlayableStations,
@@ -108,21 +125,21 @@ export function LayersMenu({
               </p>
               <div className="flex flex-col gap-0.5">
                 {simrailItems.map(({ key, label, icon }) => (
-                  <label
-                    key={key}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm transition-colors hover:bg-white/[0.04]"
-                  >
-                    <span className="text-muted-foreground">{icon}</span>
-                    <span className="flex-1">{label}</span>
-                    <Switch
-                      checked={layers[key]}
-                      onCheckedChange={(checked) => onChange({ ...layers, [key]: checked })}
-                    />
-                  </label>
+                  <div key={key}>
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm transition-colors hover:bg-white/[0.04]">
+                      <span className="text-muted-foreground">{icon}</span>
+                      <span className="flex-1">{label}</span>
+                      <Switch
+                        checked={layers[key]}
+                        onCheckedChange={(checked) => onChange({ ...layers, [key]: checked })}
+                      />
+                    </label>
+                    {/* Each legend right under the toggle it explains. */}
+                    {key === 'gameNetwork' && layers.gameNetwork && <NetworkLegend />}
+                    {key === 'trainRoute' && layers.trainRoute && <RouteLegend />}
+                  </div>
                 ))}
               </div>
-
-              {layers.trainRoute && <RouteLegend />}
 
               <Separator className="my-3" />
 
@@ -154,6 +171,28 @@ export function LayersMenu({
   );
 }
 
+/** Key for `GameNetworkLayer`: bright = drivable, dashed grey = outside the game. */
+function NetworkLegend() {
+  const t = useT();
+  return (
+    <div className="mb-1.5 ml-8 flex flex-col gap-1 text-[10px] text-muted-foreground">
+      <span className="flex items-center gap-2">
+        <svg width="22" height="8" aria-hidden="true">
+          <line x1="1" y1="4" x2="21" y2="4" stroke="rgb(10 16 25 / 0.75)" strokeWidth="6" strokeLinecap="round" />
+          <line x1="1" y1="4" x2="21" y2="4" stroke="#ffc21a" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+        {t.layers.gameNetworkIn}
+      </span>
+      <span className="flex items-center gap-2">
+        <svg width="22" height="8" aria-hidden="true">
+          <line x1="1" y1="4" x2="21" y2="4" stroke="#8a93a3" strokeWidth="2.5" strokeDasharray="5 4" />
+        </svg>
+        {t.layers.gameNetworkOut}
+      </span>
+    </div>
+  );
+}
+
 /** Key for the three line styles `TrainRouteLayer` draws. */
 function RouteLegend() {
   const t = useT();
@@ -163,7 +202,7 @@ function RouteLegend() {
     { label: t.layers.routePassed, stroke: 'currentColor', dash: undefined, opacity: 0.35 },
   ];
   return (
-    <div className="ml-8 mt-1 flex flex-col gap-1 text-[10px] text-muted-foreground">
+    <div className="mb-1.5 ml-8 flex flex-col gap-1 text-[10px] text-muted-foreground">
       {items.map(({ label, stroke, dash, opacity }) => (
         <span key={label} className="flex items-center gap-2">
           <svg width="22" height="6" aria-hidden="true">

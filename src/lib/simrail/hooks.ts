@@ -6,6 +6,7 @@ import {
   fetchGameTime,
   fetchPositions,
   fetchServers,
+  fetchStationBoard,
   fetchStations,
   fetchSteamProfiles,
   fetchTimetable,
@@ -220,6 +221,19 @@ export function useGameTime(server: string | null) {
   );
 
   return { gameTimeMs: data ?? null, getGameTime };
+}
+
+/* -------------------------------------------------------------------------- */
+
+/** Station board, refreshed every minute while the station panel is open. */
+export function useStationBoard(server: string | null, station: string | null) {
+  const { data, error, isLoading } = useSWR(
+    server && station ? ['board', server, station] : null,
+    ([, code, name]) => fetchStationBoard(code, name),
+    { ...swrOptions, keepPreviousData: false, refreshInterval: 60_000 },
+  );
+
+  return { board: data ?? null, error, isLoading };
 }
 
 /* -------------------------------------------------------------------------- */

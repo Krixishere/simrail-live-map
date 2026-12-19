@@ -206,6 +206,53 @@ export function resolveRoute(timetable: RawTimetable, rail: LoadedRailData): Res
   return { points, edgeKind, edgeStop, destinationName: stops.at(-1)!.label };
 }
 
+/** The whole network in the dataset, split by whether it is drivable in-game. */
+export interface GameNetwork {
+  /** Track you can drive in SimRail. */
+  playable: Point[][];
+  /** Real track the dataset joins stations with, but the game doesn't model. */
+  outside: Point[][];
+}
+
+/**
+ * Every segment of `rail-routes.json` as polylines, cut at the points where
+ * a segment changes between playable and not. The dataset stores each pair of
+ * neighbouring timetable points once, so nothing is drawn twice.
+ */
+export function buildGameNetwork(rail: RailData): GameNetwork {
+  const playable: Point[][] = [];
+  const outside: Point[][] = [];
+
+  for (const [key, encoded] of Object.entries(rail.segments)) {
+    const all = decodePolyline(encoded);
+    if (all.length < 2) continue;
+    const runs = rail.segmentColors[key] ?? [[0, 0]];
+    for (let r = 0; r < runs.length; r++) {
+      const [start, code] = runs[r]!;
+      // Each run ends on the first point of the next, so the pieces join up.
+      const end = r < runs.length - 1 ? runs[r + 1]![0] : all.length - 1;
+      const piece = all.slice(start, end + 1);
+      if (piece.length < 2) continue;
+      (code === 0 ? playable : outside).push(piece);
+    }
+  }
+
+  return { playable, outside };
+}
+
+let networkPromise: Promise<GameNetwork> | null = null;
+
+/** Lazily decoded once per page; shares the route layer's data import. */
+export function loadGameNetwork(): Promise<GameNetwork> {
+  networkPromise ??= loadRailData()
+    .then(buildGameNetwork)
+    .catch((error: unknown) => {
+      networkPromise = null;
+      throw error;
+    });
+  return networkPromise;
+}
+
 /**
  * Projects `p` onto segment `a→b` in a local equirectangular frame — plenty
  * accurate over the few hundred metres a single polyline edge spans.
