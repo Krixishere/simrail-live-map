@@ -237,6 +237,10 @@ export interface Dictionary {
     steamProfile: string;
     connectionLost: string;
     loadingNetwork: string;
+    /** After a number: "12 on the site". */
+    onSite: string;
+    /** Tooltip explaining that number. */
+    onSiteTitle: string;
   };
 }
 

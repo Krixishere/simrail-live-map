@@ -221,5 +221,7 @@ export const cs: Dictionary = {
     steamProfile: 'Steam',
     connectionLost: 'Ztráta spojení s API SimRail — opakuji',
     loadingNetwork: 'Načítání sítě…',
+    onSite: 'na webu',
+    onSiteTitle: 'Tolik lidí má teď tuto mapu otevřenou',
   },
 };

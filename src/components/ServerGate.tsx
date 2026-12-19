@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Loader2, Search } from 'lucide-react';
+import { Eye, Loader2, Search } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/primitives';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { useT } from '@/lib/i18n';
+import { useSiteOnline } from '@/lib/presence';
 import type { Server } from '@/lib/simrail/types';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +39,7 @@ const formatRegion = (region: string) => region.replace(/_/g, ' ');
 
 export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateProps) {
   const t = useT();
+  const siteOnline = useSiteOnline();
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const [region, setRegion] = useState(ALL_REGIONS);
@@ -87,7 +89,7 @@ export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateP
   }, [filtered]);
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-y-auto bg-background">
+    <div className="flex h-dvh flex-col overflow-y-auto overscroll-contain bg-background">
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 pb-10 pt-4 sm:px-8 sm:pt-8">
         <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
           <span className="flex items-center gap-2.5">
@@ -116,13 +118,29 @@ export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateP
               </p>
             </div>
 
-            {servers.length > 0 && (
-              <p className="flex items-baseline gap-2 font-board leading-none">
-                <span className="tabular text-4xl font-semibold sm:text-6xl">{onlineCount}</span>
-                <span className="text-base font-medium text-board-ink/70 sm:text-lg">
-                  / {servers.length} {t.gate.online.toLowerCase()}
-                </span>
-              </p>
+            {(servers.length > 0 || siteOnline !== null) && (
+              <div className="flex flex-col items-start gap-2">
+                {servers.length > 0 && (
+                  <p className="flex items-baseline gap-2 font-board leading-none">
+                    <span className="tabular text-4xl font-semibold sm:text-6xl">{onlineCount}</span>
+                    <span className="text-base font-medium text-board-ink/70 sm:text-lg">
+                      / {servers.length} {t.gate.online.toLowerCase()}
+                    </span>
+                  </p>
+                )}
+                {siteOnline !== null && (
+                  <p
+                    className="flex items-center gap-1.5 text-sm font-medium text-board-ink/75"
+                    title={t.common.onSiteTitle}
+                  >
+                    <Eye className="h-4 w-4" aria-hidden />
+                    <span className="tabular font-board text-lg font-semibold leading-none text-board-ink">
+                      {siteOnline}
+                    </span>
+                    {t.common.onSite}
+                  </p>
+                )}
+              </div>
             )}
           </header>
 

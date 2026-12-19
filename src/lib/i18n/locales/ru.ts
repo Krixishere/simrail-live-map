@@ -221,5 +221,7 @@ export const ru: Dictionary = {
     steamProfile: 'Steam',
     connectionLost: 'Потеряна связь с API SimRail — повтор',
     loadingNetwork: 'Загрузка сети…',
+    onSite: 'на сайте',
+    onSiteTitle: 'Столько людей сейчас держат эту карту открытой',
   },
 };

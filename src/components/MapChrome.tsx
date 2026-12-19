@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bot,
+  Eye,
   Layers,
   MapPinned,
   Radio,
@@ -17,6 +18,7 @@ import {
 import { Badge, Separator } from '@/components/ui/primitives';
 import { Switch } from '@/components/ui/switch';
 import { useT } from '@/lib/i18n';
+import { useSiteOnline } from '@/lib/presence';
 import { cn, formatTime } from '@/lib/utils';
 
 /* -------------------------------------------------------------------------- */
@@ -243,6 +245,7 @@ export function StatsBar({
   getGameTime: () => Date | null;
 }) {
   const t = useT();
+  const siteOnline = useSiteOnline();
   const [clock, setClock] = useState<string>('—');
 
   // Ticks locally between polls so the clock never looks frozen.
@@ -272,6 +275,17 @@ export function StatsBar({
         value={`${playerStations}/${totalStations}`}
         label={t.header.boxes}
       />
+      {siteOnline !== null && (
+        <>
+          <Separator orientation="vertical" className="h-4" />
+          <Stat
+            icon={<Eye className="h-3.5 w-3.5 text-emerald-500" />}
+            value={siteOnline}
+            label={t.common.onSite}
+            title={t.common.onSiteTitle}
+          />
+        </>
+      )}
       <Separator orientation="vertical" className="h-4" />
       <span
         className="tabular flex items-center gap-1.5 font-board text-[0.95rem] font-semibold"
@@ -288,13 +302,15 @@ function Stat({
   icon,
   value,
   label,
+  title,
 }: {
   icon: React.ReactNode;
   value: number | string;
   label: string;
+  title?: string;
 }) {
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex items-center gap-1.5" title={title}>
       {icon}
       {/* `popLayout` pulls the exiting value out of flow, so it needs a
           positioned parent — otherwise the old and new numbers stack and the

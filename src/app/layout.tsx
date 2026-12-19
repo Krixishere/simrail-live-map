@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { I18nProvider } from '@/lib/i18n';
+import { PresenceProvider } from '@/lib/presence';
 import { ThemeProvider } from '@/lib/theme';
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
@@ -91,7 +92,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="overflow-hidden">
         <ThemeProvider>
-          <I18nProvider>{children}</I18nProvider>
+          <I18nProvider>
+            <PresenceProvider>{children}</PresenceProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -221,5 +221,7 @@ export const it: Dictionary = {
     steamProfile: 'Steam',
     connectionLost: 'Connessione all’API SimRail persa — nuovo tentativo',
     loadingNetwork: 'Caricamento della rete…',
+    onSite: 'sul sito',
+    onSiteTitle: 'Persone che hanno questa mappa aperta in questo momento',
   },
 };

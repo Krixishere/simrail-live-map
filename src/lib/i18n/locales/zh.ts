@@ -221,5 +221,7 @@ export const zh: Dictionary = {
     steamProfile: 'Steam',
     connectionLost: '与 SimRail API 的连接中断 — 正在重试',
     loadingNetwork: '正在加载路网…',
+    onSite: '人在线',
+    onSiteTitle: '此刻打开这张地图的人数',
   },
 };

@@ -221,5 +221,7 @@ export const en: Dictionary = {
     steamProfile: 'Steam',
     connectionLost: 'Lost contact with the SimRail API — retrying',
     loadingNetwork: 'Loading network…',
+    onSite: 'on the site',
+    onSiteTitle: 'People who have this map open right now',
   },
 };
