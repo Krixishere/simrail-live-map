@@ -70,8 +70,8 @@ function destinationIcon(color: string): L.DivIcon {
   const icon = L.divIcon({
     className: 'srm-route-end',
     html: `<span style="--route:${color}"></span>`,
-    iconSize: [16, 16],
-    iconAnchor: [8, 8],
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
   });
   destinationIconCache.set(color, icon);
   return icon;

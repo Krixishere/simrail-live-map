@@ -119,6 +119,36 @@ export interface Dictionary {
     onTime: string;
     passThrough: string;
     technicalStop: string;
+    /** What kind of train it is, from its category code. */
+    kinds: Record<
+      | 'express'
+      | 'interregional'
+      | 'regionalFast'
+      | 'regional'
+      | 'freight'
+      | 'lightEngine'
+      | 'empty'
+      | 'other',
+      string
+    >;
+    consistNotFound: string;
+    consistNotFoundDesc: string;
+    photoNotFound: string;
+    /** `{author}` and `{license}` are filled in. */
+    photoBy: string;
+    vehicles: string;
+    length: string;
+    mass: string;
+    /** `{model}` is filled in. */
+    formationEmu: string;
+    /** `{model}` and `{count}` (number of wagons) are filled in. */
+    formationHauled: string;
+    /** `{model}` is filled in. */
+    formationLight: string;
+    emptyLoad: string;
+    front: string;
+    /** `{count}` is filled in. */
+    unitsOfType: string;
   };
   station: {
     playerDispatcher: string;

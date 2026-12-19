@@ -9,7 +9,6 @@ import {
   Clock,
   Crosshair,
   ExternalLink,
-  Factory,
   Gamepad2,
   Gauge,
   Lock,
@@ -17,7 +16,7 @@ import {
   MapPin,
   Maximize2,
   Route,
-  Train as TrainIcon,
+  SearchX,
   Weight,
 } from 'lucide-react';
 
@@ -45,11 +44,21 @@ import type { Dictionary } from '@/lib/i18n/types';
 import { useTrainProgress } from '@/lib/simrail/hooks';
 import {
   CATEGORY_COLORS,
-  leadVehicle,
   parseConsist,
   type CargoKind,
+  type VehicleInfo,
 } from '@/lib/simrail/vehicles';
-import { steamDlcUrl, type RailcarSpec } from '@/lib/simrail/railcarSpecs';
+import { steamDlcUrl } from '@/lib/simrail/railcarSpecs';
+import type { VehiclePhotoCredit } from '@/lib/simrail/wagonPhotos';
+import {
+  TRAIN_KIND_COLORS,
+  consistTotals,
+  groupConsist,
+  trainKind,
+  vehicleLength,
+  type ConsistGroup,
+  type TrainKind,
+} from '@/lib/simrail/trainKind';
 import { aspectText, formatIndicatedSpeed } from '@/lib/simrail/signals';
 import { useT } from '@/lib/i18n';
 import {
@@ -92,53 +101,21 @@ export function TrainSheet({
     getGameTime,
   );
 
-  const lead = useMemo(() => (train ? leadVehicle(train.vehicles) : null), [train]);
   const consist = useMemo(() => (train ? parseConsist(train.vehicles) : []), [train]);
+  const lead = useMemo(() => consist.find((v) => v.isTraction) ?? consist[0] ?? null, [consist]);
+  const kind = useMemo(() => trainKind(train?.name, consist), [train?.name, consist]);
 
   return (
     <SidePanel open={Boolean(train)} onClose={onClose} label={train?.number ?? 'Train'}>
         {train && (
           <>
-            {/* Hero: generated illustration of the leading traction unit. */}
-            {lead && (
-              <div
-                className="relative flex shrink-0 items-end justify-center overflow-hidden px-5 pb-1 pt-5"
-                style={{
-                  background: `radial-gradient(120% 90% at 50% 0%, ${CATEGORY_COLORS[lead.category]}1f, transparent 72%)`,
-                }}
-              >
-                {/* A real photo (locomotives/EMUs in the vendored spec table)
-                    gets more room and full colour; the generated silhouette
-                    stays modest so it frames the header rather than competing
-                    with it. */}
-                <VehicleArt
-                  vehicle={lead}
-                  animated
-                  className={
-                    lead.imageUrl
-                      ? 'w-[85%] max-w-[20rem]'
-                      : 'w-[62%] max-w-[15rem] text-foreground/45 opacity-90'
-                  }
-                />
-              </div>
-            )}
+            <TrainHero lead={lead} kind={kind} code={train.name} />
 
             <PanelHeader className="shrink-0 border-b border-border px-5 pb-4 pt-3">
               <div className="flex items-start gap-3 pr-8">
-                <div
-                  className={cn(
-                    'grid h-11 w-11 shrink-0 place-items-center rounded-xl border',
-                    train.isPlayer
-                      ? 'border-sky-500/25 bg-sky-500/10 text-sky-500'
-                      : 'border-border bg-secondary text-muted-foreground',
-                  )}
-                >
-                  <TrainIcon className="h-5 w-5" />
-                </div>
-
                 <div className="min-w-0 flex-1">
                   <PanelTitle className="flex items-center gap-2 text-xl">
-                    <span className="tabular font-board text-[1.6rem] font-bold leading-none">
+                    <span className="tabular font-board text-[1.75rem] font-bold leading-none">
                       {train.number}
                     </span>
                     {delay && (
@@ -158,10 +135,11 @@ export function TrainSheet({
                       </Badge>
                     )}
                   </PanelTitle>
-                  <PanelDescription className="truncate">
-                    {train.name}
-                    {lead && <span className="text-foreground/70"> · {lead.model}</span>}
-                  </PanelDescription>
+                  {consist.length > 0 && (
+                    <PanelDescription className="truncate">
+                      {formationText(consist, lead, t)}
+                    </PanelDescription>
+                  )}
                 </div>
               </div>
 
@@ -225,8 +203,6 @@ export function TrainSheet({
 
                 <RouteStrip train={train} />
 
-                {lead?.spec && <LeadSpecCard spec={lead.spec} />}
-
                 <div className="grid grid-cols-2 gap-2.5">
                   <Metric
                     icon={<Gauge className="h-3.5 w-3.5" />}
@@ -251,6 +227,8 @@ export function TrainSheet({
                   />
                 </div>
 
+                <ConsistSection consist={consist} kind={kind} timetable={timetable} />
+
                 <NextSignalCard train={train} />
 
                 <Separator />
@@ -262,79 +240,6 @@ export function TrainSheet({
                   delayHistory={delayHistory}
                 />
 
-                {consist.length > 0 && (
-                  <>
-                    <Separator />
-                    <section className="flex flex-col gap-2.5">
-                      <SectionLabel icon={<Weight className="h-3.5 w-3.5" />}>
-                        {t.train.consist} ({consist.length})
-                      </SectionLabel>
-
-                      <ul className="flex flex-col gap-1.5">
-                        {consist.map((vehicle, index) => (
-                          <motion.li
-                            key={`${vehicle.raw}-${index}`}
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                              delay: Math.min(index * 0.025, 0.3),
-                              duration: 0.22,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                            className="flex items-center gap-2.5 rounded-lg border border-border bg-secondary/40 px-2.5 py-1.5"
-                          >
-                            <span className="w-16 shrink-0">
-                              <VehicleArt vehicle={vehicle} className="text-foreground/45" />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-[12px] font-medium">
-                                {vehicle.model}
-                              </span>
-                              <span className="block truncate font-mono text-[10px] text-muted-foreground">
-                                {vehicle.number ?? '—'}
-                              </span>
-                            </span>
-
-                            {vehicle.cargo && (
-                              <span
-                                className="shrink-0 rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                                title={
-                                  vehicle.loadWeight
-                                    ? `${t.train.loadWeight}: ${vehicle.loadWeight} t`
-                                    : undefined
-                                }
-                              >
-                                {cargoLabel(vehicle.cargo.kind, t)}
-                                {vehicle.cargo.detail
-                                  ? ` ${vehicle.cargo.detail}`
-                                  : vehicle.loadWeight
-                                    ? ` ${vehicle.loadWeight} t`
-                                    : ''}
-                              </span>
-                            )}
-
-                            {vehicle.brakeRegime && (
-                              <span
-                                className="grid h-4 w-4 shrink-0 place-items-center rounded border border-border font-mono text-[9px] font-semibold text-muted-foreground"
-                                title={`${t.train.brakeRegime}: ${vehicle.brakeRegime}`}
-                              >
-                                {vehicle.brakeRegime}
-                              </span>
-                            )}
-
-                            {vehicle.isTraction && (
-                              <span
-                                className="h-1.5 w-1.5 shrink-0 rounded-full"
-                                style={{ background: CATEGORY_COLORS[vehicle.category] }}
-                                title={t.train.traction}
-                              />
-                            )}
-                          </motion.li>
-                        ))}
-                      </ul>
-                    </section>
-                  </>
-                )}
               </div>
             </ScrollArea>
           </>
@@ -528,50 +433,375 @@ function SemaphoreCredit() {
 
 /* -------------------------------------------------------------------------- */
 
-/** Real specs for the lead unit, from the vendored railcar table. */
-function LeadSpecCard({ spec }: { spec: RailcarSpec }) {
+/**
+ * The lead unit's photo with a plate saying what kind of train this is, in
+ * the colour of that kind. Without a photo the box says so instead of
+ * standing in a drawing.
+ */
+function TrainHero({
+  lead,
+  kind,
+  code,
+}: {
+  lead: VehicleInfo | null;
+  kind: TrainKind;
+  code: string;
+}) {
   const t = useT();
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-secondary/40 p-3.5">
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <Factory className="h-3 w-3" />
-          {t.train.producer}
-        </span>
-        <span className="text-right font-medium">{spec.producer}</span>
+    <div className="relative h-40 shrink-0 overflow-hidden bg-secondary/40">
+      {lead ? (
+        <VehicleArt
+          key={lead.raw}
+          vehicle={lead}
+          animated
+          missingLabel={t.train.photoNotFound}
+          className="h-full w-full rounded-none border-0 bg-transparent object-cover text-xs"
+        />
+      ) : (
+        <div className="grid h-full place-items-center text-muted-foreground/40">
+          <SearchX className="h-8 w-8" aria-hidden />
+        </div>
+      )}
 
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <Calendar className="h-3 w-3" />
-          {t.train.years}
-        </span>
-        <span className="text-right font-medium">{spec.yearsOfProduction}</span>
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-card via-card/50 to-transparent"
+        aria-hidden
+      />
 
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <Gauge className="h-3 w-3" />
-          {t.train.maxSpeed}
+      <div className="absolute bottom-3 left-5 flex items-stretch overflow-hidden rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
+        {code && (
+          <span
+            className="grid place-items-center px-2 font-board text-[15px] font-bold leading-none tracking-wide text-white"
+            style={{ background: TRAIN_KIND_COLORS[kind] }}
+          >
+            {code}
+          </span>
+        )}
+        <span className="bg-card/90 px-2.5 py-1 text-[12.5px] font-semibold leading-tight backdrop-blur">
+          {t.train.kinds[kind]}
         </span>
-        <span className="tabular text-right font-medium">{spec.maxSpeed} km/h</span>
-
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <Weight className="h-3 w-3" />
-          {t.train.tareWeight}
-        </span>
-        <span className="tabular text-right font-medium">{spec.weight} t</span>
       </div>
 
-      {spec.requiredDlcId && (
-        <a
-          href={steamDlcUrl(spec.requiredDlcId)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 rounded-md bg-foreground/[0.05] px-2 py-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <Lock className="h-3 w-3" />
-          {t.train.requiresDlc}
-        </a>
+      {lead?.imageCredit && (
+        <PhotoCredit
+          credit={lead.imageCredit}
+          className="absolute right-12 top-2.5 max-w-[60%] truncate rounded bg-black/55 px-1.5 py-0.5 text-white/85"
+        />
       )}
     </div>
+  );
+}
+
+/** One line under the train number: what pulls it and how much it pulls. */
+function formationText(
+  consist: VehicleInfo[],
+  lead: VehicleInfo | null,
+  t: Dictionary,
+): string | null {
+  if (!lead || consist.length === 0) return null;
+
+  const traction = consist.filter((v) => v.isTraction);
+  const wagons = consist.length - traction.length;
+  const models = [...new Set(traction.map((v) => v.model))];
+  const model =
+    traction.length > 1 && models.length === 1
+      ? `${traction.length}× ${models[0]}`
+      : models.join(' + ') || lead.model;
+
+  if (wagons === 0) {
+    return traction.every((v) => v.category === 'emu')
+      ? t.train.formationEmu.replace('{model}', model)
+      : t.train.formationLight.replace('{model}', model);
+  }
+  if (traction.length === 0) return `${t.train.vehicles}: ${consist.length}`;
+  return t.train.formationHauled.replace('{model}', model).replace('{count}', String(wagons));
+}
+
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The whole train at a glance: totals, a to-scale strip of every vehicle, and
+ * the vehicles grouped by type with their photos.
+ */
+function ConsistSection({
+  consist,
+  kind,
+  timetable,
+}: {
+  consist: VehicleInfo[];
+  kind: TrainKind;
+  timetable: Timetable | null;
+}) {
+  const t = useT();
+  const groups = useMemo(() => groupConsist(consist), [consist]);
+  const totals = useMemo(() => consistTotals(consist), [consist]);
+
+  if (consist.length === 0) {
+    return (
+      <section className="flex flex-col gap-2">
+        <SectionLabel icon={<Weight className="h-3.5 w-3.5" />}>{t.train.consist}</SectionLabel>
+        <div className="flex items-center gap-3 rounded-xl border border-dashed border-foreground/15 p-3.5">
+          <SearchX className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{t.train.consistNotFound}</p>
+            <p className="text-xs text-muted-foreground">{t.train.consistNotFoundDesc}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // The timetable's own figures are the dispatcher's, so they win; the sums
+  // from the spec table are only a fallback and are marked as approximate
+  // when a vehicle was missing from it.
+  const length = timetable?.length ? timetable.length : totals.length;
+  const mass = timetable?.weight ? timetable.weight : totals.mass;
+  const approx = !timetable?.length && !totals.exact ? '≈ ' : '';
+
+  return (
+    <section className="flex flex-col gap-2.5">
+      <SectionLabel icon={<Weight className="h-3.5 w-3.5" />}>{t.train.consist}</SectionLabel>
+
+      <div className="rounded-xl border border-border bg-secondary/40 p-3.5">
+        <dl className="grid grid-cols-3 divide-x divide-border text-center">
+          <ConsistFigure label={t.train.vehicles} value={String(consist.length)} />
+          <ConsistFigure label={t.train.length} value={`${approx}${Math.round(length)}`} unit="m" />
+          <ConsistFigure label={t.train.mass} value={`${approx}${Math.round(mass)}`} unit="t" />
+        </dl>
+
+        <ConsistStrip consist={consist} kind={kind} />
+      </div>
+
+      <ul className="flex flex-col gap-1.5">
+        {groups.map((group, index) => (
+          <ConsistGroupRow
+            key={`${group.key}-${group.from}`}
+            group={group}
+            kind={kind}
+            index={index}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ConsistFigure({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  return (
+    <div className="px-1">
+      <dt className="text-[10px] text-muted-foreground">{label}</dt>
+      <dd className="tabular mt-0.5 font-board text-[1.35rem] font-semibold leading-none">
+        {value}
+        {unit && <span className="ml-0.5 text-[11px] font-normal text-muted-foreground">{unit}</span>}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * Every vehicle as a block as wide as it is long, front of the train on the
+ * left. Traction in its own colour, loaded wagons darker than empty ones.
+ */
+function ConsistStrip({ consist, kind }: { consist: VehicleInfo[]; kind: TrainKind }) {
+  const t = useT();
+
+  return (
+    <div className="mt-3.5">
+      <div className="flex h-3.5 items-stretch gap-px" aria-hidden>
+        {consist.map((vehicle, index) => (
+          <span
+            key={`${vehicle.raw}-${index}`}
+            title={`${index + 1}. ${vehicle.designation ?? vehicle.model}${
+              vehicle.loadWeight ? ` · ${vehicle.loadWeight} t` : ''
+            }`}
+            className={cn(
+              'min-w-[2px] first:rounded-l-[4px] last:rounded-r-[2px]',
+              !vehicle.isTraction &&
+                (vehicle.category === 'passenger-car'
+                  ? 'opacity-60'
+                  : vehicle.loadWeight === 0
+                    ? 'bg-foreground/15'
+                    : 'bg-foreground/45'),
+            )}
+            style={{
+              flex: `${vehicleLength(vehicle)} 1 0`,
+              background:
+                vehicle.isTraction
+                  ? CATEGORY_COLORS[vehicle.category]
+                  : vehicle.category === 'passenger-car'
+                    ? TRAIN_KIND_COLORS[kind]
+                    : undefined,
+            }}
+          />
+        ))}
+      </div>
+      <p className="mt-1 text-[10px] text-muted-foreground">← {t.train.front}</p>
+    </div>
+  );
+}
+
+function ConsistGroupRow({
+  group,
+  kind,
+  index,
+}: {
+  group: ConsistGroup;
+  kind: TrainKind;
+  index: number;
+}) {
+  const t = useT();
+  const vehicle = group.vehicle;
+  const spec = vehicle.spec;
+  const title = vehicle.isTraction ? vehicle.model : (vehicle.designation ?? vehicle.model);
+
+  const details = [
+    vehicle.isTraction ||
+    !vehicle.designation ||
+    vehicle.designation.toLowerCase() === vehicle.typeCode.toLowerCase()
+      ? null
+      : vehicle.typeCode,
+    vehicle.isTraction || group.count === 1 ? vehicle.number : null,
+    spec?.producer || null,
+  ].filter(Boolean);
+
+  const lastPosition = group.from + group.count - 1;
+
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        delay: Math.min(index * 0.03, 0.3),
+        duration: 0.22,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="flex gap-3 rounded-lg border border-border bg-secondary/40 p-2"
+    >
+      <div className="w-[6.75rem] shrink-0">
+        <VehicleArt
+          vehicle={vehicle}
+          missingLabel={t.train.photoNotFound}
+          className="aspect-[480/203] h-auto text-[9px]"
+        />
+        {vehicle.imageCredit && (
+          <PhotoCredit credit={vehicle.imageCredit} className="mt-0.5 block text-muted-foreground/80" />
+        )}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-1.5">
+          {group.count > 1 && (
+            <span
+              className="tabular font-board text-[15px] font-bold leading-tight"
+              style={{ color: TRAIN_KIND_COLORS[kind] }}
+            >
+              {group.count}×
+            </span>
+          )}
+          <span className="min-w-0 truncate font-board text-[15px] font-semibold leading-tight">
+            {title}
+          </span>
+          <span className="tabular ml-auto shrink-0 text-[10px] text-muted-foreground">
+            {group.count > 1 ? `${group.from}–${lastPosition}` : `${group.from}.`}
+          </span>
+        </div>
+
+        {details.length > 0 && (
+          <p className="truncate text-[10.5px] text-muted-foreground">{details.join(' · ')}</p>
+        )}
+
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          {vehicle.isTraction && (
+            <span className="flex items-center gap-1 rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: CATEGORY_COLORS[vehicle.category] }}
+              />
+              {t.train.traction}
+            </span>
+          )}
+
+          {vehicle.loadWeight === 0 ? (
+            <span className="rounded-md border border-dashed border-foreground/20 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              {t.train.emptyLoad}
+            </span>
+          ) : (
+            vehicle.cargo && (
+              <span
+                className="rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                title={group.load ? `${t.train.loadWeight}: ${group.load} t` : undefined}
+              >
+                {cargoLabel(vehicle.cargo.kind, t)}
+                {vehicle.cargo.detail ? ` ${vehicle.cargo.detail}` : ''}
+                {group.load ? ` · ${group.load} t` : ''}
+              </span>
+            )
+          )}
+
+          {vehicle.brakeRegime && (
+            <span
+              className="grid h-4 w-4 place-items-center rounded border border-border font-mono text-[9px] font-semibold text-muted-foreground"
+              title={`${t.train.brakeRegime}: ${vehicle.brakeRegime}`}
+            >
+              {vehicle.brakeRegime}
+            </span>
+          )}
+        </div>
+
+        {vehicle.isTraction && spec && (
+          <p className="tabular mt-1 flex flex-wrap gap-x-2.5 text-[10.5px] text-muted-foreground">
+            <span title={t.train.maxSpeed}>
+              <Gauge className="mr-0.5 inline h-3 w-3 align-[-2px]" />
+              {spec.maxSpeed} km/h
+            </span>
+            <span title={t.train.tareWeight}>
+              <Weight className="mr-0.5 inline h-3 w-3 align-[-2px]" />
+              {spec.weight} t
+            </span>
+            {spec.yearsOfProduction && (
+              <span title={t.train.years}>
+                <Calendar className="mr-0.5 inline h-3 w-3 align-[-2px]" />
+                {spec.yearsOfProduction}
+              </span>
+            )}
+          </p>
+        )}
+
+        {vehicle.isTraction && spec?.requiredDlcId && (
+          <a
+            href={steamDlcUrl(spec.requiredDlcId)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Lock className="h-3 w-3" />
+            {t.train.requiresDlc}
+          </a>
+        )}
+      </div>
+    </motion.li>
+  );
+}
+
+/** Commons photos ask for their author and licence wherever they are shown. */
+function PhotoCredit({ credit, className }: { credit: VehiclePhotoCredit; className?: string }) {
+  const t = useT();
+  const text = t.train.photoBy
+    .replace('{author}', credit.author)
+    .replace('{license}', credit.license);
+
+  return (
+    <a
+      href={credit.sourceUrl}
+      target="_blank"
+      rel="noopener"
+      title={text}
+      className={cn('text-[9px] leading-tight hover:underline', className)}
+    >
+      {text}
+    </a>
   );
 }
 

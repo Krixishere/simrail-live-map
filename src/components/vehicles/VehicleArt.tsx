@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { ImageOff } from 'lucide-react';
 import { CATEGORY_COLORS, type VehicleInfo } from '@/lib/simrail/vehicles';
 import { cn } from '@/lib/utils';
 
@@ -20,26 +21,67 @@ interface VehicleArtProps {
   className?: string;
   /** Adds a subtle idle animation — used for the hero card. */
   animated?: boolean;
+  /**
+   * What to show without a photo: the generated silhouette, or a plain
+   * "no photo found" box. `missingLabel` is the box's text.
+   */
+  missingLabel?: string;
 }
 
-export function VehicleArt({ vehicle, className, animated }: VehicleArtProps) {
-  const [photoFailed, setPhotoFailed] = useState(false);
+export function VehicleArt({ vehicle, className, animated, missingLabel }: VehicleArtProps) {
+  // Keyed by URL, so a new photo after a failed one gets its own chance.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  if (vehicle.imageUrl && !photoFailed) {
+  if (vehicle.imageUrl && failedUrl !== vehicle.imageUrl) {
+    const url = vehicle.imageUrl;
     return (
       <motion.img
-        src={vehicle.imageUrl}
-        alt={vehicle.model}
+        src={url}
+        alt={vehicle.designation ?? vehicle.model}
+        loading="lazy"
+        decoding="async"
         className={cn('w-full rounded-md object-cover', className)}
         initial={animated ? { opacity: 0, x: -12 } : false}
         animate={animated ? { opacity: 1, x: 0 } : undefined}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        onError={() => setPhotoFailed(true)}
+        onError={() => setFailedUrl(url)}
       />
     );
   }
 
+  if (missingLabel) {
+    return <PhotoMissing vehicle={vehicle} label={missingLabel} className={className} />;
+  }
+
   return <GeneratedVehicleArt vehicle={vehicle} className={className} animated={animated} />;
+}
+
+/**
+ * Said plainly instead of drawn: a made-up silhouette looks like a picture of
+ * the vehicle, and it is not one.
+ */
+function PhotoMissing({
+  vehicle,
+  label,
+  className,
+}: {
+  vehicle: VehicleInfo;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={`${vehicle.designation ?? vehicle.model}: ${label}`}
+      className={cn(
+        'flex w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed border-foreground/15 bg-foreground/[0.03] px-1.5 text-center text-muted-foreground',
+        className,
+      )}
+    >
+      <ImageOff className="h-[1.1em] w-[1.1em] shrink-0 opacity-70" aria-hidden />
+      <span className="leading-tight">{label}</span>
+    </div>
+  );
 }
 
 function GeneratedVehicleArt({ vehicle, className, animated }: VehicleArtProps) {

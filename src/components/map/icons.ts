@@ -98,7 +98,7 @@ export function createStationIcon(station: Station, options: StationIconOptions)
   const isPlayer = station.isPlayerDispatched;
   // Bigger than trains now — stations are the fixed, load-bearing points on the
   // network, so they should read as more prominent than the many small trains.
-  const size = isPlayer ? 40 : 30;
+  const size = isPlayer ? 32 : 24;
   const avatar = safeImageUrl(options.avatarUrl);
 
   // A staffed box shows the dispatcher's face; an AI box stays a quiet glyph,
@@ -106,10 +106,10 @@ export function createStationIcon(station: Station, options: StationIconOptions)
   const inner = isPlayer
     ? avatar
       ? `<img src="${escapeHtml(avatar)}" alt="" loading="lazy" decoding="async" />`
-      : `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
          </svg>`
-    : `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    : `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
          <rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>
        </svg>`;
 
@@ -150,7 +150,7 @@ export function createNonPlayableStationIcon(lightBasemap: boolean): L.DivIcon {
 }
 
 function buildNonPlayableStationIcon(lightBasemap: boolean): L.DivIcon {
-  const size = 12;
+  const size = 10;
   return L.divIcon({
     html: `<div class="srm-station-static ${lightBasemap ? 'on-light' : ''}" style="--size:${size}px"></div>`,
     className: 'srm-marker',
@@ -165,11 +165,11 @@ export function createRemoteStationIcon(lightBasemap: boolean): L.DivIcon {
 }
 
 function buildRemoteStationIcon(lightBasemap: boolean): L.DivIcon {
-  const size = 18;
+  const size = 15;
   return L.divIcon({
     html: `
       <div class="srm-station-remote ${lightBasemap ? 'on-light' : ''}" style="--size:${size}px">
-        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="8.5" height="8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 9a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="17" r="1.6" fill="currentColor" stroke="none"/>
         </svg>
       </div>

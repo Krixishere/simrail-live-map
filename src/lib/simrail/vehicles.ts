@@ -29,13 +29,19 @@
  * Vehicle photographs and real specs (producer, tare weight, length, max
  * speed): SimRail's own API publishes none of this. `data/railcars.json` is
  * vendored from `simrail/map-v2` (AGPL-3.0) for exactly this — see the
- * "Relationship to simrail/map-v2" section in the README. It only covers
- * locomotives and EMUs (110 of 151 entries have a photo; wagons have none), so
- * wagons and anything not in the table still fall back to the heuristics
- * below and a generated silhouette.
+ * "Relationship to simrail/map-v2" section in the README. Its photos cover
+ * locomotives and EMUs only (110 of 151 entries); a few wagon types get a
+ * freely licensed photo from `wagonPhotos.ts` instead. Anything not in the
+ * table still falls back to the heuristics below.
  */
 
-import { lookupRailcarSpec, railcarImageUrl, type RailcarSpec } from './railcarSpecs';
+import {
+  lookupRailcarSpec,
+  lookupRailcarSpecByType,
+  railcarImageUrl,
+  type RailcarSpec,
+} from './railcarSpecs';
+import { wagonPhoto, type VehiclePhotoCredit } from './wagonPhotos';
 
 export type VehicleCategory =
   | 'emu'
@@ -87,8 +93,20 @@ export interface VehicleInfo {
   isTraction: boolean;
   /** Real specs from the vendored railcar table, when this exact unit is in it. */
   spec: RailcarSpec | null;
-  /** `/trains/{id}.webp`, only set for the ~110 locomotives/EMUs with a photo. */
+  /**
+   * True when `spec` is this exact unit; false when it was matched by type
+   * only (another wagon or coach of the same series).
+   */
+  specExact: boolean;
+  /** Real-world type designation, e.g. `Eaos` for a `412W`, when known. */
+  designation: string | null;
+  /**
+   * `/trains/{id}.webp` for the ~110 locomotives/EMUs with a photo, or
+   * `/wagons/{type}.webp` for wagon types with a freely licensed photo.
+   */
   imageUrl: string | null;
+  /** Author and licence of `imageUrl`, when the photo needs attribution. */
+  imageCredit: VehiclePhotoCredit | null;
 }
 
 /** Traction classes, matched longest-prefix-first. */
@@ -251,8 +269,13 @@ export function parseVehicle(raw: string): VehicleInfo {
 
   // 6. Real specs, when this exact unit is in the vendored table. `main` is
   // the live `family/type` string, which is exactly how the table keys it.
-  const spec = lookupRailcarSpec(main);
-  const imageUrl = spec ? railcarImageUrl(spec) : null;
+  const exactSpec = lookupRailcarSpec(main);
+  const spec = exactSpec ?? lookupRailcarSpecByType(typeCode);
+  const photo = wagonPhoto(typeCode);
+  // A traction unit's photo shows that exact unit; a different unit of the
+  // same class is close enough to show too (same body, other number).
+  const imageUrl = (spec ? railcarImageUrl(spec) : null) ?? photo?.src ?? null;
+  const imageCredit = imageUrl && imageUrl === photo?.src ? photo.credit : null;
 
   // The table knows for certain what kind of unit this is — trust it over the
   // name heuristics above whenever they disagree on traction vs. trailer, so
@@ -281,8 +304,22 @@ export function parseVehicle(raw: string): VehicleInfo {
     loadWeight,
     isTraction,
     spec,
+    specExact: exactSpec !== null,
+    designation: spec ? designationName(spec.designation) : null,
     imageUrl,
+    imageCredit,
   };
+}
+
+/**
+ * The table spells some UIC letter codes in capitals (`EAOS`, `SGS`, `UACS`);
+ * they are written `Eaos`, `Sgs`, `Uacs`. Mixed-case codes stay as they are.
+ */
+function designationName(designation: string): string | null {
+  const d = designation.trim();
+  if (!d) return null;
+  if (d === d.toUpperCase() && /^[A-Z]{3,}$/.test(d)) return d[0] + d.slice(1).toLowerCase();
+  return d;
 }
 
 export function parseConsist(vehicles: string[]): VehicleInfo[] {

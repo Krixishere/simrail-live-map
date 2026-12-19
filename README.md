@@ -43,7 +43,7 @@ src/
 │   ├── map/                   Leaflet map, imperative train layer, route and network layers (+ markers.css)
 │   ├── panels/                Train panel and station panel (dispatcher's board)
 │   ├── signals/               SVG semaphore
-│   ├── vehicles/              Real photo when available, generated illustration otherwise
+│   ├── vehicles/              Real photo, else a "no photo found" box or a drawn silhouette
 │   └── ui/                    shadcn-style primitives
 └── lib/
     ├── i18n/          Dictionary interface + ten locale files
@@ -78,10 +78,32 @@ per-unit specs (producer, years of production, tare weight, length, max speed,
 required DLC), 110 of which also have a photo. `vehicles.ts` joins a train's
 `Vehicles[]` entry to this table by its exact `family/type` string; when a
 match exists, `VehicleArt` renders the real photo (resized to 480px wide,
-converted to WebP — the originals were ~1.7 MB PNGs, ~190 MB for all 110) with
-a graceful fallback to the generated silhouette on load failure. Wagons (none
-of the 42 in the table have a photo) and anything not in the table — new DLC
-content, mainly — always get the generated silhouette.
+converted to WebP — the originals were ~1.7 MB PNGs, ~190 MB for all 110).
+When the exact unit is missing, the first entry of the same type stands in
+(`lookupRailcarSpecByType`): the game spawns far more wagon and coach numbers
+than the table lists, and every wagon of one type has the same specs. That is
+also how a `412W` gets its real designation, `Eaos`.
+
+None of the 42 wagons in the table has a photo, and SimRail's own renders are
+SimRail's copyright, so wagon photos come from Wikimedia Commons instead:
+freely licensed pictures of the real wagon types, in `public/wagons/`, listed
+in `lib/simrail/wagonPhotos.ts` with author and licence. The panel credits the
+author under each of them, and [`public/wagons/CREDITS.md`](public/wagons/CREDITS.md)
+lists them all. A vehicle with no photo says "no photo found" in the train
+panel rather than showing a drawing that could pass for one.
+
+### Train panel: what kind of train it is
+
+The panel opens on the lead unit's photo with a plate for the train's
+category code and what it means (`lib/simrail/trainKind.ts`): SimRail uses
+PKP PLK's codes, where the first letter is the service (`E` express, `M` fast,
+`R` regional, `T` freight, `L` light engine, `P` empty stock). Under the
+number, one line says what pulls what ("EU07 + 6 cars"). The consist section
+gives the vehicle count, length and mass (the timetable's own figures when it
+has them, otherwise summed from the spec table and marked `≈`), a strip with
+every vehicle drawn to scale, and the vehicles grouped by type in train order
+("18× Eaos, coal, 864 t"). A train whose `Vehicles` list is empty says that no
+consist was found.
 
 ### Why the proxy
 
@@ -449,5 +471,10 @@ permission, given on the condition that the author is credited; the app shows
 that credit under the semaphore in the train panel. These files are not covered
 by this project's licence: if you reuse them outside this project, ask the
 author first. See [`public/semaphore/CREDITS.md`](public/semaphore/CREDITS.md).
+
+**Wagon photos:** the pictures in `public/wagons/` are from Wikimedia Commons,
+each under its own free licence; the author and licence of every one are in
+[`public/wagons/CREDITS.md`](public/wagons/CREDITS.md) and next to the photo in
+the app.
 
 This is an unofficial community project, not affiliated with SimRail.

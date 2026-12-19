@@ -56,6 +56,36 @@ export function lookupRailcarSpec(apiName: string): RailcarSpec | null {
   return BY_API_NAME.get(apiName) ?? BY_API_NAME_LOWER.get(apiName.toLowerCase()) ?? null;
 }
 
+/**
+ * The type part of an `apiName`, lower-cased: `412W/412W_33565300177-6` ->
+ * `412w`, `Z2/a9emnouz_61511970214-5` -> `a9emnouz`, `EN57/EN57-1316` -> `en57`.
+ * Mirrors how `parseVehicle` splits a live string into type and number.
+ */
+function typeKey(apiName: string): string {
+  const last = apiName.split('/').at(-1) ?? apiName;
+  const underscore = last.indexOf('_');
+  if (underscore > 0) return last.slice(0, underscore).toLowerCase();
+  const dash = last.lastIndexOf('-');
+  return (dash > 0 ? last.slice(0, dash) : last).toLowerCase();
+}
+
+/**
+ * First table entry of each type. The game spawns far more wagon numbers than
+ * the table lists, so an exact match misses most of them; every wagon of one
+ * type shares the same specs, so the type is enough for those.
+ */
+const BY_TYPE = new Map<string, RailcarSpec>();
+for (const r of RAILCARS) {
+  // `11xa/80s/...` are the same coaches in an older livery; prefer the
+  // current one when both exist.
+  const key = typeKey(r.apiName);
+  if (!BY_TYPE.has(key) || BY_TYPE.get(key)!.apiName.includes('/80s/')) BY_TYPE.set(key, r);
+}
+
+export function lookupRailcarSpecByType(typeCode: string): RailcarSpec | null {
+  return BY_TYPE.get(typeCode.toLowerCase()) ?? null;
+}
+
 export function railcarImageUrl(spec: RailcarSpec): string | null {
   return IDS_WITH_IMAGE.has(spec.id) ? `/trains/${spec.id}.webp` : null;
 }

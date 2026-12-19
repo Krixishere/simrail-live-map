@@ -108,7 +108,7 @@ function buildElement(): Omit<Entry, 'marker' | 'train' | 'isPlayer' | 'avatarUr
 
 function createIcon(root: HTMLElement, isPlayer: boolean): L.DivIcon {
   // Trains stay small so the map reads as a network overview.
-  const size = isPlayer ? 26 : 20;
+  const size = isPlayer ? 22 : 17;
   root.style.setProperty('--size', `${size}px`);
   return L.divIcon({
     html: root,
