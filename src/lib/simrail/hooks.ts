@@ -18,8 +18,10 @@ import {
   normalizeStation,
   normalizeTimetable,
   normalizeTrain,
+  trackHeadings,
+  type HeadingState,
 } from './normalize';
-import type { Delay, LatLng, Server, Station, SteamProfile, Train } from './types';
+import type { Delay, Server, Station, SteamProfile, Train } from './types';
 import { isValidPosition } from './geo';
 
 /**
@@ -102,63 +104,68 @@ export function useStations(server: string | null) {
  * result is smooth movement without re-downloading every train's timetable
  * index four times a minute.
  *
- * Previous coordinates are retained in a ref so headings can be derived — the
- * API has no bearing field.
+ * Headings are derived here, from the merged positions only (see
+ * `trackHeadings`). Both queries refetch as soon as the tab is visible again,
+ * and a tab that was hidden for longer than a couple of polls starts its
+ * headings afresh rather than measuring across the gap.
  */
 export function useTrains(server: string | null) {
-  const previousPositions = useRef(new Map<string, LatLng>());
-  const previousBearings = useRef(new Map<string, number>());
+  const headings = useRef(new Map<string, HeadingState>());
 
   useEffect(() => {
-    previousPositions.current.clear();
-    previousBearings.current.clear();
+    headings.current = new Map();
   }, [server]);
 
   const trainsQuery = useSWR(
     server ? ['trains', server] : null,
-    ([, code]) =>
-      fetchTrains(code).then((raw) =>
-        raw.map((t) => normalizeTrain(t, previousPositions.current, previousBearings.current)),
-      ),
-    { ...swrOptions, refreshInterval: POLL_INTERVALS.trains },
+    ([, code]) => fetchTrains(code).then((raw) => raw.map(normalizeTrain)),
+    { ...swrOptions, refreshInterval: POLL_INTERVALS.trains, revalidateOnFocus: true },
   );
 
   const positionsQuery = useSWR(
     server ? ['positions', server] : null,
     ([, code]) => fetchPositions(code),
-    { ...swrOptions, refreshInterval: POLL_INTERVALS.positions },
+    { ...swrOptions, refreshInterval: POLL_INTERVALS.positions, revalidateOnFocus: true },
   );
 
-  const trains = useMemo<Train[]>(() => {
+  // Coming back after a long time away (alt-tabbed into the game): the last
+  // heading anchors are minutes old, so a heading measured from them would be
+  // a straight chord across every curve since. Forget them; they rebuild from
+  // the next two samples.
+  useEffect(() => {
+    let hiddenAt: number | null = null;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+      } else if (hiddenAt !== null) {
+        if (Date.now() - hiddenAt > POLL_INTERVALS.positions * 2) headings.current = new Map();
+        hiddenAt = null;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const tracked = useMemo(() => {
     const base = trainsQuery.data ?? [];
-    if (base.length === 0) return [];
+    if (base.length === 0) return { trains: [] as Train[], state: new Map<string, HeadingState>() };
 
-    // The previous-positions ref is read here on purpose: it holds the last
-    // *rendered* frame (written in the effect below), which is exactly the
-    // baseline a heading should be measured from.
-    const merged = positionsQuery.data
-      ? // eslint-disable-next-line react-hooks/refs
-        applyPositions(base, positionsQuery.data, previousPositions.current)
-      : base;
+    const merged = (
+      positionsQuery.data ? applyPositions(base, positionsQuery.data) : base
+    ).filter((train) => isValidPosition(train.position));
 
-    return merged.filter((train) => isValidPosition(train.position));
+    // Read, never written, during render: the effect below commits the new
+    // state once this frame is rendered.
+    // eslint-disable-next-line react-hooks/refs
+    return trackHeadings(merged, headings.current);
   }, [trainsQuery.data, positionsQuery.data]);
 
-  // Record this frame's coordinates and heading for the next frame's bearing
-  // calculation — and for `normalizeTrain` to fall back to on the next
-  // `/trains-open` refresh, so a train that's currently stopped doesn't have
-  // its heading wiped just because that poll rebuilds `Train` from scratch.
   useEffect(() => {
-    for (const train of trains) {
-      previousPositions.current.set(train.id, train.position);
-      if (train.bearing !== null) {
-        previousBearings.current.set(train.id, train.bearing);
-      }
-    }
-  }, [trains]);
+    headings.current = tracked.state;
+  }, [tracked]);
 
   return {
-    trains,
+    trains: tracked.trains,
     error: trainsQuery.error ?? positionsQuery.error,
     isLoading: trainsQuery.isLoading,
   };

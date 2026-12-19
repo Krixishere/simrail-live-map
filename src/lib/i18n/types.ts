@@ -32,6 +32,9 @@ export interface Dictionary {
     placeholder: string;
     hint: string;
     noResults: string;
+    /** Result group headings. */
+    groupTrains: string;
+    groupStations: string;
   };
   liveView: {
     backToMap: string;
@@ -46,6 +49,7 @@ export interface Dictionary {
     bots: string;
     show: string;
     hide: string;
+    railwayTracks: string;
     railwaySignals: string;
     railwaySpeed: string;
     osmCaveat: string;

@@ -51,8 +51,17 @@ interface Entry {
   rotation: number | null;
 }
 
-/** Further than any train can travel in one poll — a teleport, not movement. */
-const JUMP_THRESHOLD_M = 2_500;
+/**
+ * A move is glided only if it is about what the train could cover in one poll
+ * at its speed (with slack for a late poll). Anything further is a respawn, a
+ * missed poll or a hidden tab catching up: gliding that in a straight line
+ * would cut across the countryside for seconds, so it snaps instead.
+ */
+const GLIDE_MIN_M = 400;
+const GLIDE_SPEED_SLACK = 2.5;
+
+/** Polls arriving this many intervals apart mean the page was throttled. */
+const STALE_GAP_POLLS = 2.5;
 
 const ANIMATE_CLASS = 'srm-animate-moves';
 
@@ -112,6 +121,11 @@ export function TrainsLayer({
   const map = useMap();
   const entries = useRef(new Map<string, Entry>());
   const layerGroup = useRef<L.LayerGroup | null>(null);
+  /** Set while hidden: the next poll places every train without a glide. */
+  const snapNext = useRef(false);
+  const lastReconcileAt = useRef<number | null>(null);
+  /** Re-enables glides after a snap, once the snapped frame has painted. */
+  const resumeGlides = useRef<() => void>(() => {});
 
   // Latest callbacks/labels for handlers bound once per marker.
   const onSelectRef = useRef(onSelectTrain);
@@ -147,8 +161,21 @@ export function TrainsLayer({
     map.on('zoomend', resume);
     map.on('viewreset', pause);
     map.on('moveend', resume);
+    resumeGlides.current = resume;
+
+    // Alt-tabbed away: freeze glides now, so nothing is mid-slide from a
+    // minutes-old position when the page comes back. The first poll after
+    // returning places every train directly, then glides resume.
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        snapNext.current = true;
+        pause();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       cancelAnimationFrame(raf);
       map.off('zoomstart', pause);
       map.off('zoomend', resume);
@@ -171,6 +198,16 @@ export function TrainsLayer({
     if (!group) return;
     const store = entries.current;
     const seen = new Set<string>();
+
+    const now = performance.now();
+    const gap = lastReconcileAt.current === null ? 0 : now - lastReconcileAt.current;
+    lastReconcileAt.current = now;
+    // Back from a hidden tab, or polls that were throttled while the window
+    // sat behind the game: place everything where it is now.
+    const snapAll = snapNext.current || gap > moveDurationMs * STALE_GAP_POLLS;
+    snapNext.current = false;
+    const container = map.getContainer();
+    if (snapAll) container.classList.remove(ANIMATE_CLASS);
 
     for (const train of trains) {
       seen.add(train.id);
@@ -214,20 +251,13 @@ export function TrainsLayer({
       } else {
         const previous = entry.marker.getLatLng();
         if (previous.lat !== latLng[0] || previous.lng !== latLng[1]) {
+          const speedMs = (Math.max(train.velocity, entry.train.velocity) / 3.6) * (moveDurationMs / 1000);
+          const glideLimit = Math.max(GLIDE_MIN_M, speedMs * GLIDE_SPEED_SLACK);
           const jumped =
-            distanceMeters({ lat: previous.lat, lng: previous.lng }, train.position) >
-            JUMP_THRESHOLD_M;
-          const element = entry.marker.getElement();
-          if (jumped && element) {
-            // A respawn or a long-hidden tab: snap there instead of a slow
-            // glide across half the country.
-            element.style.transition = 'none';
-            entry.marker.setLatLng(latLng);
-            void element.offsetWidth;
-            element.style.transition = '';
-          } else {
-            entry.marker.setLatLng(latLng);
-          }
+            !snapAll &&
+            distanceMeters({ lat: previous.lat, lng: previous.lng }, train.position) > glideLimit;
+          if (jumped) snapMarker(entry.marker, latLng);
+          else entry.marker.setLatLng(latLng);
         }
       }
 
@@ -249,9 +279,26 @@ export function TrainsLayer({
         store.delete(id);
       }
     }
-  }, [trains, profiles, selectedTrainId, accent, lightBasemap]);
+
+    if (snapAll && !map.getContainer().classList.contains('leaflet-zoom-anim')) {
+      resumeGlides.current();
+    }
+  }, [map, trains, profiles, selectedTrainId, accent, lightBasemap, moveDurationMs]);
 
   return null;
+}
+
+/** Moves a marker (and its open tooltip) without the glide transition. */
+function snapMarker(marker: L.Marker, latLng: L.LatLngTuple) {
+  const elements = [marker.getElement(), marker.getTooltip()?.getElement()].filter(
+    (el): el is HTMLElement => Boolean(el),
+  );
+  for (const el of elements) el.style.transition = 'none';
+  marker.setLatLng(latLng);
+  for (const el of elements) {
+    void el.offsetWidth;
+    el.style.transition = '';
+  }
 }
 
 function updateEntry(
