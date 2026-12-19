@@ -48,3 +48,19 @@ export function initials(name: string): string {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
 }
+
+/**
+ * How long a train has been standing, e.g. `"7 min"`, `"1 h 05 min"`,
+ * `"<1 min"`. Prefixed with `≥` when the stop started before this page could
+ * see it (see `Train.stoppedSinceExact`).
+ */
+export function formatStoppedFor(since: number, exact: boolean, now: number): string {
+  const minutes = Math.max(0, Math.floor((now - since) / 60_000));
+  const text =
+    minutes < 1
+      ? '<1 min'
+      : minutes < 60
+        ? `${minutes} min`
+        : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
+  return exact || minutes < 1 ? text : `≥ ${text}`;
+}

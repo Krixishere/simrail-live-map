@@ -81,6 +81,7 @@ export function MapView({ initialServer }: MapViewProps = {}) {
     trainRoute: true,
     // Real-world OSM tiles: two extra full tile layers on every pan/zoom and a
     // lot of visual noise over the game network — opt-in, as documented.
+    railwayTracks: false,
     railwaySignals: false,
     railwaySpeed: false,
   });
@@ -269,6 +270,7 @@ export function MapView({ initialServer }: MapViewProps = {}) {
               showRemoteStations={layers.remoteStations}
               showTrainRoute={layers.trainRoute}
               selectedTimetable={selectedTimetable}
+              showRailwayTracks={layers.railwayTracks}
               showRailwaySignals={layers.railwaySignals}
               showRailwaySpeed={layers.railwaySpeed}
               mapStyle={mapStyle}
@@ -335,7 +337,13 @@ export function MapView({ initialServer }: MapViewProps = {}) {
             </Select>
 
             <div className="pointer-events-auto">
-              <TrainSearch trains={trains} profiles={profiles} onSelect={handleSelectTrain} />
+              <TrainSearch
+                trains={trains}
+                stations={stations}
+                profiles={profiles}
+                onSelect={handleSelectTrain}
+                onSelectStation={handleSelectStation}
+              />
             </div>
 
             <div className="pointer-events-auto ml-auto flex items-center gap-2">

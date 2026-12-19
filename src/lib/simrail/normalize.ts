@@ -53,34 +53,17 @@ export function normalizeStation(raw: RawStation, serverCode: string): Station {
 }
 
 /**
- * @param previous         Last known positions, keyed by train id. Used to
- *                         derive a heading, which the API never provides.
- * @param previousBearings Last known headings, keyed by train id. `/trains-open`
- *                         rebuilds every `Train` from scratch every ~15s — without
- *                         this, a train that hadn't moved more than the noise
- *                         threshold since the last fetch (stopped at a signal,
- *                         at a platform, etc.) would have its heading reset to
- *                         "unknown" on every one of those refreshes, even though
- *                         the faster position poll (`applyPositions` below)
- *                         correctly keeps it in between.
+ * Raw `/trains-open` entry → `Train`.
+ *
+ * `bearing` is left `null` here: the API has no heading field, and this
+ * payload's coordinates can lag the faster `/positions` poll by several
+ * seconds, so measuring a heading against them made trains briefly point
+ * backwards on every refresh. `useTrains` derives headings from one
+ * consistent position stream instead (see `trackHeadings`).
  */
-export function normalizeTrain(
-  raw: RawTrain,
-  previous?: Map<string, LatLng>,
-  previousBearings?: Map<string, number>,
-): Train {
+export function normalizeTrain(raw: RawTrain): Train {
   const d = raw.TrainData;
   const position: LatLng = { lat: d.Latititute, lng: d.Longitute };
-
-  let bearing: number | null = previousBearings?.get(raw.id) ?? null;
-  const prev = previous?.get(raw.id);
-  // Below ~8 m of travel the bearing is dominated by float noise, so we keep
-  // the previous heading rather than letting the icon jitter.
-  if (prev && isValidPosition(prev) && isValidPosition(position)) {
-    if (distanceMeters(prev, position) > 8) {
-      bearing = bearingDegrees(prev, position);
-    }
-  }
 
   const steamId = d.ControlledBySteamID?.trim() || null;
   const xboxId = d.ControlledByXboxID?.trim() || null;
@@ -101,7 +84,9 @@ export function normalizeTrain(
     inBorderStationArea: d.InBorderStationArea,
     timetableIndex: d.VDDelayedTimetableIndex,
     nextSignal: parseSignalRef(d.SignalInFront, d.DistanceToSignalInFront, d.SignalInFrontSpeed),
-    bearing,
+    bearing: null,
+    stoppedSince: null,
+    stoppedSinceExact: false,
   };
 }
 
@@ -111,32 +96,108 @@ export function normalizeTrain(
  * `/trains-open` is heavy and slow-moving; `/train-positions-open` is small and
  * safe to poll aggressively. Both are keyed by the same `id`.
  */
-export function applyPositions(
-  trains: Train[],
-  positions: RawTrainPosition[],
-  previous?: Map<string, LatLng>,
-): Train[] {
+export function applyPositions(trains: Train[], positions: RawTrainPosition[]): Train[] {
   const byId = new Map(positions.map((p) => [p.id, p]));
 
   return trains.map((train) => {
     const update = byId.get(train.id);
     if (!update) return train;
-
-    const next: LatLng = { lat: update.Latitude, lng: update.Longitude };
-    const prev = previous?.get(train.id) ?? train.position;
-
-    let bearing = train.bearing;
-    if (isValidPosition(prev) && isValidPosition(next) && distanceMeters(prev, next) > 8) {
-      bearing = bearingDegrees(prev, next);
-    }
-
     return {
       ...train,
-      position: next,
+      position: { lat: update.Latitude, lng: update.Longitude },
       velocity: Math.max(0, Math.round(update.Velocity)),
-      bearing,
     };
   });
+}
+
+/** When this page first saw each standing train stop. */
+export interface StopState {
+  /** Sample time of the previous call, to tell a continuous feed from a gap. */
+  lastSampleAt: number | null;
+  stops: Map<string, { since: number; exact: boolean }>;
+  /** Trains present in the previous sample, moving or not. */
+  seen: Set<string>;
+}
+
+export const EMPTY_STOP_STATE: StopState = { lastSampleAt: null, stops: new Map(), seen: new Set() };
+
+/** Below this a train counts as standing (velocities arrive rounded to km/h). */
+const STOPPED_KMH = 1;
+
+/**
+ * Tracks how long each train has been standing still.
+ *
+ * Pure, like `trackHeadings`: `sampleAt` is when the data was fetched. A stop
+ * is exact only if the previous sample was recent (no hidden-tab gap) and
+ * showed the train; otherwise the train may have stopped earlier, unseen.
+ */
+export function trackStops(
+  trains: Train[],
+  previous: StopState,
+  sampleAt: number,
+  maxGapMs: number,
+): { trains: Train[]; state: StopState } {
+  const continuous =
+    previous.lastSampleAt !== null && sampleAt - previous.lastSampleAt <= maxGapMs;
+  const stops = new Map<string, { since: number; exact: boolean }>();
+  const seen = new Set<string>();
+
+  const out = trains.map((train) => {
+    seen.add(train.id);
+    if (train.velocity >= STOPPED_KMH) {
+      return train.stoppedSince === null ? train : { ...train, stoppedSince: null, stoppedSinceExact: false };
+    }
+    const entry = previous.stops.get(train.id) ?? {
+      since: sampleAt,
+      exact: continuous && previous.seen.has(train.id),
+    };
+    stops.set(train.id, entry);
+    return { ...train, stoppedSince: entry.since, stoppedSinceExact: entry.exact };
+  });
+
+  return { trains: out, state: { lastSampleAt: sampleAt, stops, seen } };
+}
+
+/** Where a train's current heading was measured from. */
+export interface HeadingState {
+  anchor: LatLng;
+  bearing: number | null;
+}
+
+/**
+ * Travel below this is dominated by coordinate noise (and by a stopped train
+ * rocking at a platform), so the heading is held until the train has moved
+ * this far from where the last heading was measured.
+ */
+const HEADING_MIN_TRAVEL_M = 15;
+
+/**
+ * Derives each train's heading from its movement.
+ *
+ * Measuring from a fixed anchor rather than from the previous sample means a
+ * train creeping along at walking pace still gets a heading once it has gone
+ * far enough, and a jittering one never flips around. Pure: returns the
+ * trains with `bearing` filled in plus the state to keep for the next call.
+ */
+export function trackHeadings(
+  trains: Train[],
+  previous: ReadonlyMap<string, HeadingState>,
+): { trains: Train[]; state: Map<string, HeadingState> } {
+  const state = new Map<string, HeadingState>();
+  const out = trains.map((train) => {
+    const before = previous.get(train.id);
+    let entry: HeadingState;
+    if (!before || !isValidPosition(before.anchor)) {
+      entry = { anchor: train.position, bearing: null };
+    } else if (distanceMeters(before.anchor, train.position) >= HEADING_MIN_TRAVEL_M) {
+      entry = { anchor: train.position, bearing: bearingDegrees(before.anchor, train.position) };
+    } else {
+      entry = before;
+    }
+    state.set(train.id, entry);
+    return entry.bearing === train.bearing ? train : { ...train, bearing: entry.bearing };
+  });
+  return { trains: out, state };
 }
 
 /** `"2024-01-05 20:25:00"` → Date. The API omits any timezone designator. */

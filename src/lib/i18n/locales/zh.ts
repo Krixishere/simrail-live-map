@@ -26,10 +26,12 @@ export const zh: Dictionary = {
     allServers: '所有服务器',
   },
   search: {
-    title: '搜索列车',
-    placeholder: '列车号…',
-    hint: '开始输入列车号。',
-    noResults: '没有匹配的列车。',
+    title: '搜索',
+    placeholder: '列车、玩家或车站…',
+    hint: '输入列车号、司机名称、车站或调度员名称。',
+    noResults: '没有匹配结果。',
+    groupTrains: '列车',
+    groupStations: '车站',
   },
   liveView: {
     backToMap: '返回地图',
@@ -44,6 +46,7 @@ export const zh: Dictionary = {
     bots: '机器人列车',
     show: '显示',
     hide: '隐藏',
+    railwayTracks: '轨道与线路 (OSM)',
     railwaySignals: '信号 (OSM)',
     railwaySpeed: '速度 (OSM)',
     osmCaveat: '真实世界 OpenStreetMap 数据 — 并非 SimRail 专属，也不完全准确。',
@@ -72,6 +75,7 @@ export const zh: Dictionary = {
     madeBy: '制作者',
   },
   train: {
+    stoppedFor: '已停车 {time}',
     player: '玩家',
     bot: '机器人',
     xbox: 'Xbox 玩家',
@@ -147,6 +151,7 @@ export const zh: Dictionary = {
     clearDesc: '按线路速度运行 — 无限制。',
     unknownDesc: '该信号机没有读数。',
     vmax: '线路速度',
+    classNote: 'PKP Ie-1 规程没有 {speed} km/h 的单独信号显示，因此信号机显示 {code}。',
   },
   cargo: {
     label: '货物',

@@ -15,42 +15,29 @@ import { cn } from '@/lib/utils';
  * hood art (`public/semaphore/lamp-{top,middle,bottom}.svg`) is vendored
  * from that same reference simulator, unmodified.
  *
- * IMPORTANT — how much of this is real:
- *   The SimRail API publishes no lamp states. It reports only the speed each
- *   signal indicates to the train approaching it, and that speed reliably
- *   falls into one of the standard PKP restriction classes — 40 / 50 / 60 /
- *   100 / 130 km/h, plus 0 (stop) and the 32767 "line speed" sentinel — see
- *   `aspectFromSpeed` in `lib/simrail/signals.ts`.
+ * Aspects follow PKP PLK instruction Ie-1 (E-1), version in force from
+ * 2026-01-17, § "Semafory świetlne nadają następujące sygnały":
  *
- *   The lamp layout below is no longer a severity-ordering guess — it's
- *   built from actual PKP signalling references (Ie-4 instruction summaries):
+ *   S 1   Stój                          one red, steady
+ *   S 2   Vmax                          one green, steady
+ *   S 6   ≤100 km/h, then Vmax          upper green steady + lower orange
+ *                                       steady + green light strip below
+ *   S 10  ≤40 km/h, then Vmax           upper green steady + lower orange steady
+ *   S 10a ≤60 km/h, then Vmax           as S 10 + orange light strip below
  *
- *     - enkol.pl/Semafor (Wikipedia mirror): a station entry semaphore's five
- *       chambers have a FIXED colour per position, top to bottom — green,
- *       orange, red, orange, matte-white. Position 3 (red) matches the one
- *       data point already confirmed from the reference simulator's own S1
- *       markup, which is what makes the rest of this trustworthy: the lamp
- *       a real semaphore lights for a given aspect is always one of these
- *       five fixed-colour positions, never an arbitrary colour choice.
- *     - transportszynowy.pl/Kolej/sygnalizacjaswietlne: documents the actual
- *       aspects (S2 through S13a) — S2 "largest permitted speed" is green
- *       alone, steady; a *blinking* green means the same speed now but a
- *       reduction is coming at the next signal (used here for the 130 case,
- *       since our data has no "next signal" to show separately); a signal
- *       with two lamps lit always has the lower one as steady orange.
+ * Chambers top to bottom: green, orange (upper), red, orange (lower), white
+ * (Sz), with the light strip ("pas świetlny") under the head.
  *
- *   What's still a considered simplification rather than a cited example:
- *   PKP's own aspect set encodes *both* the current speed and a preview of
- *   the next signal (e.g. S7 = 100 now and 100 again next, S9 = 100 now and
- *   stop next) — SimRail's feed only ever gives us the current figure, so
- *   there is no "next signal" to preview and every aspect below is the
- *   plain, no-preview case. 50 km/h has no distinct chamber pattern in any
- *   source found, so it shares 60's — closer numerically than to 40, and the
- *   exact figure is still shown as text next to the graphic either way. 40 is
- *   placed on the *lower* orange (position 4, next to red) rather than the
- *   upper one (position 2, next to green) as a considered choice to keep it
- *   visually distinct from — and read as more restrictive than — the 100
- *   case, consistent with position 4 sitting closer to the stop lamp.
+ * What the data allows, and what it doesn't:
+ *   SimRail's API publishes no lamp states, only the speed the signal in
+ *   front permits. Ie-1 signals exactly three restricted speeds — 40, 60 and
+ *   100 km/h — so a reading is drawn as the class that contains it: 50 as
+ *   the ≤60 aspect, 80 as ≤100, 130 as S 2 (above 100 km/h a PKP signal
+ *   shows "largest permitted speed" and the figure comes from the timetable).
+ *   The exact speed is always printed next to the graphic. The API also says
+ *   nothing about the signal after this one, so each restriction is drawn in
+ *   its "…then Vmax" form (S 6 / S 10 / S 10a) rather than guessing one of the
+ *   flashing variants (S 3–S 5, S 7–S 9, S 11–S 13a) that preview it.
  */
 
 type Color = 'green' | 'orange' | 'red' | 'white';
@@ -79,37 +66,49 @@ interface PositionState {
 }
 
 const DARK: PositionState = { lit: false };
+const GREEN: PositionState = { lit: true, color: 'green' };
+const RED: PositionState = { lit: true, color: 'red' };
+const ORANGE: PositionState = { lit: true, color: 'orange' };
 
-/**
- * Fixed position → colour, top to bottom, per enkol.pl: green, orange, red,
- * orange, matte-white. Position 5 (white) is for shunting/substitute signals
- * outside this app's scope, so it never lights up below.
- */
-const ASPECT_LAMPS: Record<SignalAspect, PositionState[]> = {
-  // Position 3 (red) — the one directly confirmed data point.
-  stop: [DARK, DARK, { lit: true, color: 'red' }, DARK, DARK],
-  // Position 4, the *lower* orange (next to red) — kept visually distinct
-  // from, and more severe-reading than, the upper-orange 100 case below.
-  limit40: [DARK, DARK, DARK, { lit: true, color: 'orange' }, DARK],
-  // No distinct cited pattern for 50 — grouped with 60 (see module note).
-  limit50: [DARK, { lit: true, color: 'orange' }, DARK, { lit: true, color: 'orange' }, DARK],
-  // Both oranges together — a real PKP pattern (S9's "100 now, stop next"),
-  // reused here as a distinct middle step between the 40 and 100 aspects.
-  limit60: [DARK, { lit: true, color: 'orange' }, DARK, { lit: true, color: 'orange' }, DARK],
-  // 80 is a newer class with no cited pattern either — it shares the plain
-  // upper-orange look with 100 (the exact value is always shown as text).
-  limit80: [DARK, { lit: true, color: 'orange' }, DARK, DARK, DARK],
-  // Position 2, the upper orange (next to green) — matches S7 "100 now, 100
-  // still at the next signal", the plain no-preview 100 case.
-  limit100: [DARK, { lit: true, color: 'orange' }, DARK, DARK, DARK],
-  // Blinking green — S3's real meaning is "top speed now, a reduction is
-  // coming at the next signal", which is exactly what a 130 reading (below
-  // most lines' unrestricted Vmax) implies without data on that next signal.
-  limit130: [{ lit: true, color: 'green', blinking: true }, DARK, DARK, DARK, DARK],
-  // Steady green alone — S2, "largest permitted speed", cited directly.
-  clear: [{ lit: true, color: 'green' }, DARK, DARK, DARK, DARK],
-  unknown: [DARK, DARK, DARK, DARK, DARK],
+type Strip = 'green' | 'orange' | null;
+
+interface PkpAspect {
+  /** Ie-1 signal code, e.g. `S 10a`. */
+  code: string | null;
+  /** Chambers top to bottom: green, orange, red, orange, white. */
+  lamps: PositionState[];
+  /** Horizontal light strip under the head: green = 100, orange = 60 km/h. */
+  strip: Strip;
+}
+
+const S1: PkpAspect = { code: 'S 1', lamps: [DARK, DARK, RED, DARK, DARK], strip: null };
+const S2: PkpAspect = { code: 'S 2', lamps: [GREEN, DARK, DARK, DARK, DARK], strip: null };
+const S6: PkpAspect = { code: 'S 6', lamps: [GREEN, DARK, DARK, ORANGE, DARK], strip: 'green' };
+const S10: PkpAspect = { code: 'S 10', lamps: [GREEN, DARK, DARK, ORANGE, DARK], strip: null };
+const S10A: PkpAspect = { code: 'S 10a', lamps: [GREEN, DARK, DARK, ORANGE, DARK], strip: 'orange' };
+const DARK_HEAD: PkpAspect = { code: null, lamps: [DARK, DARK, DARK, DARK, DARK], strip: null };
+
+/** Which Ie-1 aspect draws each speed class — see the module note. */
+export const PKP_ASPECT: Record<SignalAspect, PkpAspect> = {
+  stop: S1,
+  limit40: S10,
+  limit50: S10A,
+  limit60: S10A,
+  limit80: S6,
+  limit100: S6,
+  limit130: S2,
+  clear: S2,
+  unknown: DARK_HEAD,
 };
+
+/** Speeds Ie-1 has an aspect of its own for; others are drawn by class. */
+export const PKP_EXACT_ASPECTS: ReadonlySet<SignalAspect> = new Set([
+  'stop',
+  'limit40',
+  'limit60',
+  'limit100',
+  'clear',
+]);
 
 /** Chamber geometry in reference px — copied from the decoded markup's inline styles. */
 const LENSES = [
@@ -134,7 +133,7 @@ interface SemaphoreProps {
 }
 
 export function Semaphore({ aspect, label, size = 'md', className }: SemaphoreProps) {
-  const positions = ASPECT_LAMPS[aspect];
+  const { lamps: positions, strip, code } = PKP_ASPECT[aspect];
   const scale = SIZES[size] / REF_WIDTH;
 
   return (
@@ -143,7 +142,7 @@ export function Semaphore({ aspect, label, size = 'md', className }: SemaphorePr
         className="table"
         style={{ margin: '0 auto' }}
         role="img"
-        aria-label={`Semaphore showing ${ASPECT_META[aspect].label}`}
+        aria-label={`Semaphore showing ${code ?? ''} ${ASPECT_META[aspect].label}`.trim()}
       >
         {LENSES.map((lens, index) => {
           const state = positions[index]!;
@@ -193,6 +192,27 @@ export function Semaphore({ aspect, label, size = 'md', className }: SemaphorePr
             </div>
           );
         })}
+
+        {/* Light strip ("pas świetlny") under the head. */}
+        <div
+          className="clear-both float-left grid place-items-center"
+          style={{ width: REF_WIDTH * scale, height: 22 * scale }}
+        >
+          <motion.div
+            initial={false}
+            animate={{
+              backgroundColor: strip ? LAMP_ON[strip] : LAMP_OFF,
+              boxShadow: strip ? `0 0 ${10 * scale}px ${LAMP_GLOW[strip]}` : '0 0 0px transparent',
+            }}
+            transition={{ duration: 0.45, ease: 'easeInOut' }}
+            style={{
+              width: 64 * scale,
+              height: 9 * scale,
+              borderRadius: 2 * scale,
+              outline: `${3 * scale}px solid rgb(28, 28, 28)`,
+            }}
+          />
+        </div>
       </div>
 
       {label && (

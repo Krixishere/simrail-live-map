@@ -160,6 +160,13 @@
   pointer-events: none;
 }
 
+/* Standing: how long, on a neutral badge so it never reads as a speed. */
+.srm-train__speed.is-stopped {
+  background: rgb(39 47 63);
+  color: rgb(226 232 240);
+  font-weight: 600;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Station                                                                   */
 /* -------------------------------------------------------------------------- */

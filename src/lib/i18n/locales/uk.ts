@@ -26,10 +26,12 @@ export const uk: Dictionary = {
     allServers: 'Усі сервери',
   },
   search: {
-    title: 'Пошук поїздів',
-    placeholder: 'Номер поїзда…',
-    hint: 'Почніть вводити номер поїзда.',
-    noResults: 'Поїздів не знайдено.',
+    title: 'Пошук',
+    placeholder: 'Поїзд, гравець або станція…',
+    hint: 'Введіть номер поїзда, нік машиніста, назву станції або нік диспетчера.',
+    noResults: 'Нічого не знайдено.',
+    groupTrains: 'Поїзди',
+    groupStations: 'Станції',
   },
   liveView: {
     backToMap: 'Назад до карти',
@@ -44,6 +46,7 @@ export const uk: Dictionary = {
     bots: 'Потяги ботів',
     show: 'Показати',
     hide: 'Сховати',
+    railwayTracks: 'Колії та лінії (OSM)',
     railwaySignals: 'Сигналізація (OSM)',
     railwaySpeed: 'Швидкість (OSM)',
     osmCaveat: 'Реальні дані OpenStreetMap — не специфічні для SimRail і не повністю точні.',
@@ -72,6 +75,7 @@ export const uk: Dictionary = {
     madeBy: 'Створено',
   },
   train: {
+    stoppedFor: 'Стоїть {time}',
     player: 'Гравець',
     bot: 'Бот',
     xbox: 'Гравець Xbox',
@@ -147,6 +151,7 @@ export const uk: Dictionary = {
     clearDesc: 'Швидкість перегону — без обмежень.',
     unknownDesc: 'Для цього світлофора немає даних.',
     vmax: 'Швидкість перегону',
+    classNote: 'Інструкція PKP Ie-1 не має окремого сигналу для {speed} км/год, тому семафор показує {code}.',
   },
   cargo: {
     label: 'Вантаж',

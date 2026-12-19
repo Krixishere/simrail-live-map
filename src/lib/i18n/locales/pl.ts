@@ -27,10 +27,12 @@ export const pl: Dictionary = {
     allServers: 'Wszystkie serwery',
   },
   search: {
-    title: 'Szukaj pociągu',
-    placeholder: 'Numer pociągu…',
-    hint: 'Zacznij wpisywać numer pociągu.',
-    noResults: 'Brak pasujących pociągów.',
+    title: 'Szukaj',
+    placeholder: 'Pociąg, gracz lub stacja…',
+    hint: 'Wpisz numer pociągu, nick maszynisty, nazwę stacji albo nick dyżurnego.',
+    noResults: 'Nic nie pasuje do wyszukiwania.',
+    groupTrains: 'Pociągi',
+    groupStations: 'Stacje',
   },
   liveView: {
     backToMap: 'Wróć do mapy',
@@ -45,6 +47,7 @@ export const pl: Dictionary = {
     bots: 'Pociągi botów',
     show: 'Pokaż',
     hide: 'Ukryj',
+    railwayTracks: 'Tory i linie (OSM)',
     railwaySignals: 'Sygnalizacja (OSM)',
     railwaySpeed: 'Prędkości (OSM)',
     osmCaveat: 'Rzeczywiste dane OpenStreetMap — nie pochodzą z SimRaila i nie są w pełni dokładne.',
@@ -73,6 +76,7 @@ export const pl: Dictionary = {
     madeBy: 'Stworzone przez',
   },
   train: {
+    stoppedFor: 'Stoi od {time}',
     player: 'Gracz',
     bot: 'Bot',
     xbox: 'Gracz Xbox',
@@ -148,6 +152,7 @@ export const pl: Dictionary = {
     clearDesc: 'Jazda z największą dozwoloną prędkością — bez ograniczeń.',
     unknownDesc: 'Brak odczytu dla tego semafora.',
     vmax: 'Prędkość szlakowa',
+    classNote: 'Instrukcja Ie-1 nie ma osobnego sygnału dla {speed} km/h, więc semafor pokazuje {code}.',
   },
   cargo: {
     label: 'Ładunek',

@@ -3,19 +3,48 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { I18nProvider } from '@/lib/i18n';
 import { ThemeProvider } from '@/lib/theme';
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SimRail Live Map',
-  description:
-    'Real-time map, timetables and signal tracking for SimRail — The Railway Simulator.',
-  applicationName: 'SimRail Live Map',
+  ...(SITE_URL ? { metadataBase: new URL(SITE_URL), alternates: { canonical: '/' } } : {}),
+  title: {
+    default: 'SimRail Map – Live Map of Trains, Dispatchers & Signals',
+    template: '%s – SimRail Map',
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  category: 'games',
+  robots: { index: true, follow: true },
   openGraph: {
-    title: 'SimRail Live Map',
-    description: 'Track every train, dispatcher and signal across SimRail servers in real time.',
+    title: 'SimRail Map – Live Map',
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
     type: 'website',
+    images: [{ url: '/logo.png', alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'SimRail Map – Live Map',
+    description: SITE_DESCRIPTION,
   },
 };
+
+/** Structured data, so search engines know this is a web app about SimRail. */
+const JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: SITE_NAME,
+  alternateName: ['SimRail Map', 'Mapa SimRail'],
+  ...(SITE_URL ? { url: SITE_URL } : {}),
+  description: SITE_DESCRIPTION,
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  inLanguage: ['en', 'pl', 'de', 'cs', 'uk', 'fr', 'es', 'it', 'ru', 'zh'],
+  keywords: SITE_KEYWORDS.join(', '),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+}).replace(/</g, '\\u003c');
 
 export const viewport: Viewport = {
   themeColor: [
@@ -58,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       </head>
       <body className="overflow-hidden">
         <ThemeProvider>

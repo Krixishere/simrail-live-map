@@ -27,10 +27,12 @@ export const es: Dictionary = {
     allServers: 'Todos los servidores',
   },
   search: {
-    title: 'Buscar trenes',
-    placeholder: 'Número de tren…',
-    hint: 'Empieza a escribir un número de tren.',
-    noResults: 'No hay trenes coincidentes.',
+    title: 'Buscar',
+    placeholder: 'Tren, jugador o estación…',
+    hint: 'Escribe un número de tren, el nombre de un maquinista, una estación o el nombre de un jefe de circulación.',
+    noResults: 'No hay resultados.',
+    groupTrains: 'Trenes',
+    groupStations: 'Estaciones',
   },
   liveView: {
     backToMap: 'Volver al mapa',
@@ -45,6 +47,7 @@ export const es: Dictionary = {
     bots: 'Trenes bot',
     show: 'Mostrar',
     hide: 'Ocultar',
+    railwayTracks: 'Vías y líneas (OSM)',
     railwaySignals: 'Señalización (OSM)',
     railwaySpeed: 'Velocidad (OSM)',
     osmCaveat: 'Datos reales de OpenStreetMap — no específicos de SimRail y no totalmente precisos.',
@@ -73,6 +76,7 @@ export const es: Dictionary = {
     madeBy: 'Creado por',
   },
   train: {
+    stoppedFor: 'Detenido desde hace {time}',
     player: 'Jugador',
     bot: 'Bot',
     xbox: 'Jugador de Xbox',
@@ -148,6 +152,7 @@ export const es: Dictionary = {
     clearDesc: 'Velocidad de la línea — sin restricción.',
     unknownDesc: 'Sin lectura para esta señal.',
     vmax: 'Velocidad de la línea',
+    classNote: 'La instrucción Ie-1 de PKP no tiene un aspecto propio para {speed} km/h, por eso el semáforo muestra {code}.',
   },
   cargo: {
     label: 'Carga',

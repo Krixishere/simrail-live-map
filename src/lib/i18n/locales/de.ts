@@ -27,10 +27,12 @@ export const de: Dictionary = {
     allServers: 'Alle Server',
   },
   search: {
-    title: 'Züge suchen',
-    placeholder: 'Zugnummer…',
-    hint: 'Zugnummer eingeben.',
-    noResults: 'Keine Züge gefunden.',
+    title: 'Suchen',
+    placeholder: 'Zug, Spieler oder Station…',
+    hint: 'Zugnummer, Name eines Lokführers, eine Station oder den Namen eines Fahrdienstleiters eingeben.',
+    noResults: 'Keine Treffer.',
+    groupTrains: 'Züge',
+    groupStations: 'Stationen',
   },
   liveView: {
     backToMap: 'Zurück zur Karte',
@@ -45,6 +47,7 @@ export const de: Dictionary = {
     bots: 'Bot-Züge',
     show: 'Anzeigen',
     hide: 'Ausblenden',
+    railwayTracks: 'Gleise & Strecken (OSM)',
     railwaySignals: 'Signale (OSM)',
     railwaySpeed: 'Geschwindigkeit (OSM)',
     osmCaveat: 'Reale OpenStreetMap-Daten — nicht SimRail-spezifisch und nicht vollständig genau.',
@@ -73,6 +76,7 @@ export const de: Dictionary = {
     madeBy: 'Erstellt von',
   },
   train: {
+    stoppedFor: 'Steht seit {time}',
     player: 'Spieler',
     bot: 'Bot',
     xbox: 'Xbox-Spieler',
@@ -148,6 +152,7 @@ export const de: Dictionary = {
     clearDesc: 'Streckengeschwindigkeit — keine Einschränkung.',
     unknownDesc: 'Keine Meldung für dieses Signal.',
     vmax: 'Streckengeschwindigkeit',
+    classNote: 'Die PKP-Vorschrift Ie-1 kennt kein eigenes Signalbild für {speed} km/h, daher wird {code} gezeigt.',
   },
   cargo: {
     label: 'Ladung',

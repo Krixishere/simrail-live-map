@@ -27,10 +27,12 @@ export const fr: Dictionary = {
     allServers: 'Tous les serveurs',
   },
   search: {
-    title: 'Rechercher un train',
-    placeholder: 'Numéro de train…',
-    hint: 'Commencez à saisir un numéro de train.',
-    noResults: 'Aucun train ne correspond.',
+    title: 'Rechercher',
+    placeholder: 'Train, joueur ou gare…',
+    hint: 'Saisissez un numéro de train, le nom d’un conducteur, une gare ou le nom d’un régulateur.',
+    noResults: 'Aucun résultat.',
+    groupTrains: 'Trains',
+    groupStations: 'Gares',
   },
   liveView: {
     backToMap: 'Retour à la carte',
@@ -45,6 +47,7 @@ export const fr: Dictionary = {
     bots: 'Trains bots',
     show: 'Afficher',
     hide: 'Masquer',
+    railwayTracks: 'Voies et lignes (OSM)',
     railwaySignals: 'Signalisation (OSM)',
     railwaySpeed: 'Vitesse (OSM)',
     osmCaveat: 'Données réelles OpenStreetMap — non spécifiques à SimRail et pas totalement précises.',
@@ -73,6 +76,7 @@ export const fr: Dictionary = {
     madeBy: 'Créé par',
   },
   train: {
+    stoppedFor: 'À l’arrêt depuis {time}',
     player: 'Joueur',
     bot: 'Bot',
     xbox: 'Joueur Xbox',
@@ -148,6 +152,7 @@ export const fr: Dictionary = {
     clearDesc: 'Vitesse de la ligne — aucune restriction.',
     unknownDesc: 'Aucune indication pour ce signal.',
     vmax: 'Vitesse de la ligne',
+    classNote: 'L’instruction PKP Ie-1 n’a pas d’indication propre pour {speed} km/h ; le signal affiche donc {code}.',
   },
   cargo: {
     label: 'Fret',

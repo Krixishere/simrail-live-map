@@ -45,6 +45,8 @@ export interface LiveMapProps {
   showRemoteStations: boolean;
   showTrainRoute: boolean;
   /** OpenRailwayMap overlays — real-world data, independent of the SimRail layers above. */
+  /** OpenRailwayMap's standard tiles, usable over any basemap (e.g. satellite). */
+  showRailwayTracks: boolean;
   showRailwaySignals: boolean;
   showRailwaySpeed: boolean;
   mapStyle: MapStyleId;
@@ -75,6 +77,7 @@ export default function LiveMap({
   showNonPlayableStations,
   showRemoteStations,
   showTrainRoute,
+  showRailwayTracks,
   showRailwaySignals,
   showRailwaySpeed,
   mapStyle,
@@ -106,7 +109,10 @@ export default function LiveMap({
     [stations],
   );
 
-  const trainLabels = useMemo(() => ({ player: t.train.player, bot: t.train.bot }), [t]);
+  const trainLabels = useMemo(
+    () => ({ player: t.train.player, bot: t.train.bot, stoppedFor: t.train.stoppedFor }),
+    [t],
+  );
 
   return (
     <MapContainer
@@ -156,6 +162,16 @@ export default function LiveMap({
         (`LayersMenu`). Bounded to `GAME_AREA_BOUNDS` so it only ever renders
         near SimRail's own network, not the whole planet's rail data.
       */}
+      {/* The `openrailwaymap` style already draws these tiles as its overlay. */}
+      {showRailwayTracks && !style.overlayUrl?.includes('openrailwaymap') && (
+        <TileLayer
+          url="https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>'
+          bounds={OVERLAY_BOUNDS}
+          maxZoom={19}
+          updateWhenZooming={false}
+        />
+      )}
       {showRailwaySignals && (
         <TileLayer
           url="https://{s}.tiles.openrailwaymap.org/signals/{z}/{x}/{y}.png"
@@ -462,6 +478,14 @@ function FollowController({ target, durationMs }: { target: LatLng | null; durat
 
   useEffect(() => {
     if (!target || !isValidPosition(target) || userInteracting.current) return;
+
+    // A followed train only ever drifts a little between polls. If it is off
+    // screen, the page was away (hidden tab) — jump there instead of a slow
+    // pan across the country.
+    if (!map.getBounds().contains([target.lat, target.lng])) {
+      map.panTo([target.lat, target.lng], { animate: false });
+      return;
+    }
 
     map.panTo([target.lat, target.lng], {
       animate: true,

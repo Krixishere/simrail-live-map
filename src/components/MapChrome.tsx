@@ -22,6 +22,8 @@ export interface LayerState {
   /** Line along the selected train's path — see `TrainRouteLayer`. */
   trainRoute: boolean;
   /** OpenRailwayMap overlay — real-world OSM rail data, not SimRail-specific. */
+  /** OpenRailwayMap's standard map (tracks, lines, stations) over any basemap. */
+  railwayTracks: boolean;
   railwaySignals: boolean;
   railwaySpeed: boolean;
 }
@@ -64,7 +66,8 @@ export function LayersMenu({
     },
   ];
 
-  const osmItems: { key: 'railwaySignals' | 'railwaySpeed'; label: string }[] = [
+  const osmItems: { key: 'railwayTracks' | 'railwaySignals' | 'railwaySpeed'; label: string }[] = [
+    { key: 'railwayTracks', label: t.layers.railwayTracks },
     { key: 'railwaySignals', label: t.layers.railwaySignals },
     { key: 'railwaySpeed', label: t.layers.railwaySpeed },
   ];

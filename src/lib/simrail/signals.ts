@@ -13,13 +13,13 @@ export const VMAX_SENTINEL = 32767;
 /**
  * Maps an indicated speed onto a signal aspect.
  *
- * The public API does not expose lamp states, only the speed the next signal
- * indicates to the approaching train. The breakpoints below are the standard
- * PKP speed-restriction classes (40 / 50 / 60 / 80 / 100 / 130 km/h) rather than an
- * invented scale — 50 gets its own exact-match branch because it is a distinct
- * operational class from "anything up to 60", not a rounding of it. Values
- * that don't land on a known class (rare, and above 130) fall back to
- * `unknown` rather than being misclassified as clear or restricted.
+ * The public API does not expose lamp states, only the speed the signal in
+ * front permits. The classes below are the values the game reports (40 / 50 /
+ * 60 / 80 / 100 / 130 km/h). PKP's Ie-1 instruction itself signals only 40,
+ * 60 and 100 km/h; how the other values are drawn on the semaphore graphic is
+ * decided in `Semaphore.tsx` (`PKP_ASPECT`). Values that don't land on a known
+ * class (rare, and above 130) fall back to `unknown` rather than being
+ * misclassified as clear or restricted.
  */
 export function aspectFromSpeed(rawSpeed: number | null | undefined): SignalAspect {
   if (rawSpeed === null || rawSpeed === undefined || !Number.isFinite(rawSpeed)) return 'unknown';

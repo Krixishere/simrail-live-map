@@ -32,7 +32,7 @@ import {
   Skeleton,
 } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
-import { Semaphore } from '@/components/signals/Semaphore';
+import { PKP_ASPECT, PKP_EXACT_ASPECTS, Semaphore } from '@/components/signals/Semaphore';
 import { VehicleArt } from '@/components/vehicles/VehicleArt';
 
 import type { Delay, SteamProfile, Timetable, Train } from '@/lib/simrail/types';
@@ -47,7 +47,16 @@ import {
 import { steamDlcUrl, type RailcarSpec } from '@/lib/simrail/railcarSpecs';
 import { aspectText, formatIndicatedSpeed } from '@/lib/simrail/signals';
 import { useT } from '@/lib/i18n';
-import { cn, compassPoint, formatDelay, formatDistance, formatTime, initials } from '@/lib/utils';
+import {
+  cn,
+  compassPoint,
+  formatDelay,
+  formatDistance,
+  formatStoppedFor,
+  formatTime,
+  initials,
+} from '@/lib/utils';
+import { useNow } from '@/lib/useNow';
 
 interface TrainSheetProps {
   train: Train | null;
@@ -71,6 +80,7 @@ export function TrainSheet({
   onToggleFollow,
 }: TrainSheetProps) {
   const t = useT();
+  const now = useNow();
   const { timetable, timetableLoading, delay, delayHistory } = useTrainProgress(
     serverCode,
     train,
@@ -219,6 +229,14 @@ export function TrainSheet({
                     value={`${train.velocity}`}
                     unit="km/h"
                     emphasis
+                    note={
+                      train.stoppedSince !== null
+                        ? t.train.stoppedFor.replace(
+                            '{time}',
+                            formatStoppedFor(train.stoppedSince, train.stoppedSinceExact, now),
+                          )
+                        : undefined
+                    }
                   />
                   <Metric
                     icon={<Route className="h-3.5 w-3.5" />}
@@ -424,6 +442,7 @@ export function NextSignalCard({ train }: { train: Train }) {
   }
 
   const text = aspectText(signal.aspect, t);
+  const pkp = PKP_ASPECT[signal.aspect];
 
   return (
     <section className="flex flex-col gap-2">
@@ -440,10 +459,25 @@ export function NextSignalCard({ train }: { train: Train }) {
 
         <div className="min-w-0 flex-1 space-y-2">
           <div>
-            <p className="text-sm font-semibold" style={{ color: text.color }}>
-              {text.label}
+            <p className="flex items-baseline gap-2 text-sm font-semibold">
+              <span style={{ color: text.color }}>{text.label}</span>
+              {pkp.code && (
+                <span
+                  className="font-board text-[0.95rem] font-semibold text-muted-foreground"
+                  title="PKP PLK Ie-1"
+                >
+                  {pkp.code}
+                </span>
+              )}
             </p>
             <p className="text-[11px] leading-snug text-muted-foreground">{text.description}</p>
+            {pkp.code && !PKP_EXACT_ASPECTS.has(signal.aspect) && signal.speedLimit !== null && (
+              <p className="mt-1 text-[11px] leading-snug text-muted-foreground/80">
+                {t.signal.classNote
+                  .replace('{speed}', String(signal.speedLimit))
+                  .replace('{code}', pkp.code)}
+              </p>
+            )}
           </div>
 
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
@@ -700,12 +734,15 @@ export function Metric({
   value,
   unit,
   emphasis,
+  note,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   unit?: string;
   emphasis?: boolean;
+  /** Small line under the value, e.g. how long the train has been standing. */
+  note?: string;
 }) {
   return (
     <div className="rounded-xl border border-border bg-secondary/40 px-3.5 py-3">
@@ -738,6 +775,7 @@ export function Metric({
         </span>
         {unit && <span className="text-[11px] text-muted-foreground">{unit}</span>}
       </p>
+      {note && <p className="mt-1 text-[11px] text-muted-foreground">{note}</p>}
     </div>
   );
 }

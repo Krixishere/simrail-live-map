@@ -1,4 +1,19 @@
+import type { Metadata } from 'next';
+
 import { TrainLiveView } from '@/components/TrainLiveView';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ server: string; number: string }>;
+}): Promise<Metadata> {
+  const { server, number } = await params;
+  return {
+    title: `Train ${number} (${server.toUpperCase()})`,
+    // A train exists for an hour or two; not worth a search result.
+    robots: { index: false, follow: true },
+  };
+}
 
 /**
  * Full-screen "cockpit" view of one train — opened from the panel's live-view

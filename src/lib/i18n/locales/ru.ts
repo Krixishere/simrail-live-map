@@ -26,10 +26,12 @@ export const ru: Dictionary = {
     allServers: 'Все серверы',
   },
   search: {
-    title: 'Поиск поездов',
-    placeholder: 'Номер поезда…',
-    hint: 'Начните вводить номер поезда.',
-    noResults: 'Поезда не найдены.',
+    title: 'Поиск',
+    placeholder: 'Поезд, игрок или станция…',
+    hint: 'Введите номер поезда, ник машиниста, название станции или ник диспетчера.',
+    noResults: 'Ничего не найдено.',
+    groupTrains: 'Поезда',
+    groupStations: 'Станции',
   },
   liveView: {
     backToMap: 'Назад к карте',
@@ -44,6 +46,7 @@ export const ru: Dictionary = {
     bots: 'Поезда ботов',
     show: 'Показать',
     hide: 'Скрыть',
+    railwayTracks: 'Пути и линии (OSM)',
     railwaySignals: 'Сигнализация (OSM)',
     railwaySpeed: 'Скорость (OSM)',
     osmCaveat: 'Реальные данные OpenStreetMap — не относятся к SimRail и не полностью точны.',
@@ -72,6 +75,7 @@ export const ru: Dictionary = {
     madeBy: 'Создано',
   },
   train: {
+    stoppedFor: 'Стоит {time}',
     player: 'Игрок',
     bot: 'Бот',
     xbox: 'Игрок Xbox',
@@ -147,6 +151,7 @@ export const ru: Dictionary = {
     clearDesc: 'Скорость перегона — без ограничений.',
     unknownDesc: 'Для этого светофора нет данных.',
     vmax: 'Скорость перегона',
+    classNote: 'В инструкции PKP Ie-1 нет отдельного сигнала для {speed} км/ч, поэтому семафор показывает {code}.',
   },
   cargo: {
     label: 'Груз',
