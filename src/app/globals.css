@@ -118,10 +118,10 @@
   }
 
   /*
-   * Signal lamp cell — structure mirrors the reference PKP signal simulator's
-   * own component markup (a `Lens` box per chamber, holding a `Background`
-   * hood image and a circular `Color` div positioned inside it via custom
-   * properties), rather than a hand-drawn SVG. See Semaphore.tsx.
+   * Signal lamp cell, after PITKOWA KOLEJ's "Aplikacja Semafor"
+   * (pitkowakolej.pl, used with the author's permission): a `Lens` box per
+   * chamber or light strip, with the hood image laid over a coloured `Color`
+   * div that shows through the glass. See Semaphore.tsx.
    */
   .signal-lens {
     position: relative;
@@ -139,6 +139,7 @@
     background-repeat: no-repeat;
     background-size: 100% 100%;
     pointer-events: none;
+    z-index: 2;
   }
 
   .signal-lens-color {
@@ -147,7 +148,8 @@
     left: var(--left);
     width: var(--width);
     height: var(--height);
-    border-radius: 50%;
+    border-radius: 1000px;
+    z-index: 1;
     transition:
       background-color 160ms ease,
       box-shadow 160ms ease;

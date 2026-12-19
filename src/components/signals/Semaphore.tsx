@@ -6,14 +6,18 @@ import { ASPECT_META } from '@/lib/simrail/signals';
 import { cn } from '@/lib/utils';
 
 /**
- * PKP-style light semaphore — structure copied 1:1 from the reference PKP
- * signal simulator's own rendered component: a `Lens` box per chamber (Top,
- * Middle x3, Bottom, stacked via `clear: both; float: left` inside a
- * `display: table` wrapper), each holding a `Background` hood image and a
- * circular `Color` div positioned inside it via `--top`/`--left`/`--width`/
- * `--height` custom properties (see `.signal-lens*` in globals.css). The
- * hood art (`public/semaphore/lamp-{top,middle,bottom}.svg`) is vendored
- * from that same reference simulator, unmodified.
+ * PKP-style light semaphore.
+ *
+ * Artwork and structure: PITKOWA KOLEJ — "Aplikacja Semafor"
+ * (https://pitkowakolej.pl/semafor-pl/), used with the author's permission
+ * on condition of attribution. The hood and light-strip images in
+ * `public/semaphore/` are the author's, unmodified; the layout below follows
+ * the app's own component — one `Lens` box per chamber (stacked with
+ * `clear: both; float: left` in a `display: table` wrapper), holding a
+ * `Background` image laid over a round `Color` div whose place inside the
+ * hood comes from `--top`/`--left`/`--width`/`--height` (see `.signal-lens*`
+ * in globals.css). The credit is shown next to the graphic (see
+ * `SEMAPHORE_ART_CREDIT`) and in the README; keep both if you reuse this.
  *
  * Aspects follow PKP PLK instruction Ie-1 (E-1), version in force from
  * 2026-01-17, § "Semafory świetlne nadają następujące sygnały":
@@ -26,7 +30,8 @@ import { cn } from '@/lib/utils';
  *   S 10a ≤60 km/h, then Vmax           as S 10 + orange light strip below
  *
  * Chambers top to bottom: green, orange (upper), red, orange (lower), white
- * (Sz), with the light strip ("pas świetlny") under the head.
+ * (Sz), with the two light strips ("pasy świetlne", green over orange) in
+ * boxes under the head.
  *
  * What the data allows, and what it doesn't:
  *   SimRail's API publishes no lamp states, only the speed the signal in
@@ -110,7 +115,13 @@ export const PKP_EXACT_ASPECTS: ReadonlySet<SignalAspect> = new Set([
   'clear',
 ]);
 
-/** Chamber geometry in reference px — copied from the decoded markup's inline styles. */
+/** Who drew the semaphore art — shown wherever the graphic is. */
+export const SEMAPHORE_ART_CREDIT = {
+  author: 'PITKOWA KOLEJ',
+  url: 'https://pitkowakolej.pl/semafor-pl/',
+} as const;
+
+/** Chamber geometry in reference px, as in the author's app. */
 const LENSES = [
   { bg: '/semaphore/lamp-top.svg', height: 78, colorTop: 25 },
   { bg: '/semaphore/lamp-middle.svg', height: 60, colorTop: 12 },
@@ -118,6 +129,20 @@ const LENSES = [
   { bg: '/semaphore/lamp-middle.svg', height: 60, colorTop: 12 },
   { bg: '/semaphore/lamp-bottom.svg', height: 78, colorTop: 16 },
 ] as const;
+
+/**
+ * Light-strip boxes under the head, as in the author's app for a head with
+ * both strips: green in the upper box, orange in the lower one (which also
+ * carries the signal's name plate). Each strip is a 90 x 15 pill behind the
+ * box's three windows.
+ */
+const STRIPS = [
+  { color: 'green', bg: '/semaphore/bar-first.svg', height: 30, top: 8 },
+  { color: 'orange', bg: '/semaphore/bar-second.svg', height: 78, top: 5 },
+] as const;
+const REF_STRIP_LEFT = 5;
+const REF_STRIP_WIDTH = 90;
+const REF_STRIP_HEIGHT = 15;
 
 const REF_WIDTH = 100;
 const REF_LAMP = 40;
@@ -193,26 +218,43 @@ export function Semaphore({ aspect, label, size = 'md', className }: SemaphorePr
           );
         })}
 
-        {/* Light strip ("pas świetlny") under the head. */}
-        <div
-          className="clear-both float-left grid place-items-center"
-          style={{ width: REF_WIDTH * scale, height: 22 * scale }}
-        >
-          <motion.div
-            initial={false}
-            animate={{
-              backgroundColor: strip ? LAMP_ON[strip] : LAMP_OFF,
-              boxShadow: strip ? `0 0 ${10 * scale}px ${LAMP_GLOW[strip]}` : '0 0 0px transparent',
-            }}
-            transition={{ duration: 0.45, ease: 'easeInOut' }}
-            style={{
-              width: 64 * scale,
-              height: 9 * scale,
-              borderRadius: 2 * scale,
-              outline: `${3 * scale}px solid rgb(28, 28, 28)`,
-            }}
-          />
-        </div>
+        {/* Light strips ("pasy świetlne") under the head. */}
+        {STRIPS.map((box) => {
+          const on = strip === box.color;
+          return (
+            <div
+              key={box.color}
+              className="signal-lens"
+              style={
+                {
+                  '--width': `${REF_WIDTH * scale}px`,
+                  '--height': `${box.height * scale}px`,
+                } as React.CSSProperties
+              }
+            >
+              <div className="signal-lens-bg" style={{ backgroundImage: `url(${box.bg})` }} />
+              <motion.div
+                className="signal-lens-color"
+                style={
+                  {
+                    '--top': `${box.top * scale}px`,
+                    '--left': `${REF_STRIP_LEFT * scale}px`,
+                    '--width': `${REF_STRIP_WIDTH * scale}px`,
+                    '--height': `${REF_STRIP_HEIGHT * scale}px`,
+                  } as React.CSSProperties
+                }
+                initial={false}
+                animate={{
+                  backgroundColor: on ? LAMP_ON[box.color] : LAMP_OFF,
+                  boxShadow: on
+                    ? `0 0 ${10 * scale}px ${LAMP_GLOW[box.color]}`
+                    : '0 0 0px transparent',
+                }}
+                transition={{ duration: 0.45, ease: 'easeInOut' }}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {label && (

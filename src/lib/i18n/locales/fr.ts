@@ -153,6 +153,7 @@ export const fr: Dictionary = {
     unknownDesc: 'Aucune indication pour ce signal.',
     vmax: 'Vitesse de la ligne',
     classNote: 'L’instruction PKP Ie-1 n’a pas d’indication propre pour {speed} km/h ; le signal affiche donc {code}.',
+    artCredit: 'Graphisme du signal : {author}',
   },
   cargo: {
     label: 'Fret',

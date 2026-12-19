@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   height="51mm"
+   preserveAspectRatio="none"
+   viewBox="0 0 68 51"
+   width="68mm"
+   version="1.1"
+   id="svg106"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlnssvg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs110" />
+  <clipPath
+     id="a">
+    <path
+       d="m-5-5h78v63.952h-78zm50.487 12.218v7.1074h16.346v-7.1074zm-19.469 0v7.1074h16.346v-7.1074zm-19.87-.0004498v7.1074h16.346v-7.1074z"
+       id="path2" />
+  </clipPath>
+  <linearGradient
+     id="b">
+    <stop
+       offset="0"
+       stop-opacity="0"
+       id="stop5" />
+    <stop
+       offset="1"
+       stop-color="#090909"
+       id="stop7" />
+  </linearGradient>
+  <radialGradient
+     id="c"
+     cx="-35.53"
+     cy="36.556"
+     gradientTransform="matrix(1.4139 -.37884 .19147 .71457 57.582 -12.261)"
+     gradientUnits="userSpaceOnUse"
+     r="13.789"
+     xlink:href="#b" />
+  <radialGradient
+     id="d"
+     cx="-35.53"
+     cy="36.556"
+     gradientTransform="matrix(1.4139 -.37884 .19147 .71457 77.453 -12.26)"
+     gradientUnits="userSpaceOnUse"
+     r="13.789"
+     xlink:href="#b" />
+  <radialGradient
+     id="e"
+     cx="-35.53"
+     cy="36.556"
+     gradientTransform="matrix(1.4139 -.37884 .19147 .71457 96.922 -12.26)"
+     gradientUnits="userSpaceOnUse"
+     r="13.789"
+     xlink:href="#b" />
+  <mask
+     id="f"
+     maskUnits="userSpaceOnUse">
+    <path
+       d="m-1-1h70v55.952h-70z"
+       fill="#fff"
+       id="path13" />
+    <path
+       d="m45.487 23.771h16.346v7.1074h-16.346zm-19.469 0h16.346v7.1074h-16.346zm-19.87-.00045h16.346v7.1074h-16.346z"
+       stroke-linejoin="round"
+       id="path15" />
+  </mask>
+  <g
+     stroke="#000"
+     stroke-width="2"
+     transform="translate(0 -19.047)"
+     id="g28">
+    <path
+       d="m9.723 53.136 15.777 15h17.444l15.777-15"
+       fill="#333"
+       stroke-linejoin="round"
+       id="path18" />
+    <path
+       clip-path="url(#a)"
+       d="m67 19.047v33.905h-66v-33.905"
+       fill="#333"
+       mask="url(#f)"
+       id="path20" />
+    <g
+       fill="none"
+       id="g26">
+      <path
+         d="m25.5 68.136v-14.79"
+         id="path22" />
+      <path
+         d="m42.944 68.136v-14.868"
+         id="path24" />
+    </g>
+  </g>
+  <g
+     transform="translate(0 -19.047)"
+     id="g88">
+    <g
+       stroke="#fff"
+       id="g76">
+      <ellipse
+         cx="20.583"
+         cy="-33.3"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse30" />
+      <path
+         d="m20.269 33.62.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path32" />
+      <ellipse
+         cx="20.659"
+         cy="-21.667"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse34" />
+      <path
+         d="m20.269 21.987.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path36" />
+      <ellipse
+         cx="8.2688"
+         cy="-33.3"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse38" />
+      <path
+         d="m7.9548 33.62.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path40" />
+      <ellipse
+         cx="8.3442"
+         cy="-21.667"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse42" />
+      <path
+         d="m7.9547 21.987.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path44" />
+      <ellipse
+         cx="40.232"
+         cy="-33.3"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse46" />
+      <path
+         d="m39.918 33.62.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path48" />
+      <ellipse
+         cx="40.307"
+         cy="-21.667"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse50" />
+      <path
+         d="m39.918 21.987.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path52" />
+      <ellipse
+         cx="27.917"
+         cy="-33.301"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse54" />
+      <path
+         d="m27.603 33.621.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path56" />
+      <ellipse
+         cx="27.993"
+         cy="-21.667"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse58" />
+      <path
+         d="m27.603 21.987.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path60" />
+      <ellipse
+         cx="59.987"
+         cy="-33.3"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse62" />
+      <path
+         d="m59.673 33.62.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path64" />
+      <ellipse
+         cx="60.063"
+         cy="-21.667"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse66" />
+      <path
+         d="m59.673 21.987.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path68" />
+      <ellipse
+         cx="47.673"
+         cy="-33.301"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse70" />
+      <path
+         d="m47.359 33.621.64209-.6421"
+         fill="#fff"
+         stroke-width=".1"
+         id="path72" />
+      <ellipse
+         cx="47.748"
+         cy="-21.667"
+         fill="none"
+         rx=".45453"
+         ry=".43886"
+         stroke-linecap="round"
+         stroke-width=".12884"
+         transform="scale(1 -1)"
+         id="ellipse74" />
+    </g>
+    <path
+       d="m47.358 21.987.64209-.6421"
+       fill="#fff"
+       stroke="#fff"
+       stroke-width=".1"
+       id="path78" />
+    <g
+       stroke="#000"
+       stroke-linejoin="round"
+       id="g86">
+      <path
+         d="m6.148 23.77h16.346v7.1074h-16.346z"
+         fill="url(#c)"
+         id="path80" />
+      <path
+         d="m26.018 23.771h16.346v7.1074h-16.346z"
+         fill="url(#d)"
+         id="path82" />
+      <path
+         d="m45.487 23.771h16.346v7.1074h-16.346z"
+         fill="url(#e)"
+         id="path84" />
+    </g>
+  </g>
+  <path
+     d="m20.214647 15.933425h28.639479v15.4808h-28.639479z"
+     fill="#fff"
+     stroke="#000"
+     stroke-width=".77404"
+     id="path90" />
+  <circle
+     cx="22.692514"
+     cy="18.754385"
+     r="1.056878"
+     id="circle92" />
+  <circle
+     cx="46.512913"
+     cy="18.754736"
+     r="1.056878"
+     id="circle94" />
+  <circle
+     cx="46.512695"
+     cy="28.997969"
+     r="1.056878"
+     id="circle96" />
+  <circle
+     cx="22.692387"
+     cy="28.997608"
+     r="1.056878"
+     id="circle98" />
+  <g
+     aria-label="A"
+     transform="matrix(.20479807 0 0 .20479807 12.341667 15.758675)"
+     id="text104"
+     style="font-size:66.6667px">
+    <path
+       d="m 102.66928,14.879318 h 9.2448 l 18.42449,47.88414 h -9.47266 l -3.7435,-9.863286 H 97.591154 l -3.906252,9.863286 H 84.21224 Z m 4.6875,12.695319 -6.38021,16.438811 h 12.72787 z"
+       style="font-family:'Dworcowa PKP'"
+       id="path270" />
+  </g>
+</svg>

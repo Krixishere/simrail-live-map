@@ -226,7 +226,9 @@ the same derivation and the breakpoints agree, which is good convergent
 evidence they're right — two implementations arrived at 40/50/60/100/130
 starting from different data samples.
 
-**Lamp patterns from PKP PLK's Ie-1:** the semaphore graphic follows
+**Lamp patterns from PKP PLK's Ie-1:** the semaphore graphic (artwork by
+[PITKOWA KOLEJ](https://pitkowakolej.pl/semafor-pl/), see
+[Attribution](#attribution)) follows
 instruction Ie-1 (E-1), version in force from 2026-01-17, as published on
 plk-sa.pl. Ie-1 signals exactly three restricted speeds, so each reading is
 drawn as the aspect of the class that contains it:
@@ -388,8 +390,9 @@ Independently re-implemented rather than copied: the real-world PKP speed
 classes and brake-regime letters (facts, not `map-v2`'s particular code), the
 CORS behaviour (verified directly against SimRail's servers, not taken on
 faith), and every line of application code — the proxy, the map, the panels,
-the i18n system, the theme system, the semaphore illustration. None of that is
-derived from `map-v2`'s source.
+the i18n system, the theme system. None of that is derived from `map-v2`'s
+source. (The semaphore graphic is not from `map-v2` either; it comes from
+PITKOWA KOLEJ, see [Attribution](#attribution).)
 
 **What vendoring the datasets means for this project:** AGPL-3.0 is a strong
 copyleft — the combined work must be licensed AGPL-3.0-or-later (see
@@ -411,4 +414,14 @@ Real-world rail overlay © OpenStreetMap contributors, via OpenRailwayMap.
 Vehicle photos, per-unit specs, real signal positions, non-playable/remote
 station lists and route track geometry via [`simrail/map-v2`](https://github.com/simrail/map-v2)
 (AGPL-3.0) — see the table above for exactly which files.
+
+**Semaphore artwork:** the light-signal hoods and light-strip boxes in
+`public/semaphore/`, and the way the semaphore is put together from them, come
+from **PITKOWA KOLEJ — Aplikacja Semafor**
+(<https://pitkowakolej.pl/semafor-pl/>). They are used with the author's
+permission, given on the condition that the author is credited; the app shows
+that credit under the semaphore in the train panel. These files are not covered
+by this project's licence: if you reuse them outside this project, ask the
+author first. See [`public/semaphore/CREDITS.md`](public/semaphore/CREDITS.md).
+
 This is an unofficial community project, not affiliated with SimRail.

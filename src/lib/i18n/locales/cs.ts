@@ -152,6 +152,7 @@ export const cs: Dictionary = {
     unknownDesc: 'Pro toto návěstidlo není hlášení.',
     vmax: 'Traťová rychlost',
     classNote: 'Předpis PKP Ie-1 nemá pro {speed} km/h samostatnou návěst, proto semafor ukazuje {code}.',
+    artCredit: 'Grafika návěstidla: {author}',
   },
   cargo: {
     label: 'Náklad',

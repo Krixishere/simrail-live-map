@@ -152,6 +152,7 @@ export const uk: Dictionary = {
     unknownDesc: 'Для цього світлофора немає даних.',
     vmax: 'Швидкість перегону',
     classNote: 'Інструкція PKP Ie-1 не має окремого сигналу для {speed} км/год, тому семафор показує {code}.',
+    artCredit: 'Графіка семафора: {author}',
   },
   cargo: {
     label: 'Вантаж',

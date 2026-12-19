@@ -153,6 +153,7 @@ export const es: Dictionary = {
     unknownDesc: 'Sin lectura para esta señal.',
     vmax: 'Velocidad de la línea',
     classNote: 'La instrucción Ie-1 de PKP no tiene un aspecto propio para {speed} km/h, por eso el semáforo muestra {code}.',
+    artCredit: 'Gráfico del semáforo: {author}',
   },
   cargo: {
     label: 'Carga',

@@ -152,6 +152,7 @@ export const it: Dictionary = {
     unknownDesc: 'Nessuna lettura per questo segnale.',
     vmax: 'Velocità di linea',
     classNote: 'L’istruzione PKP Ie-1 non prevede un aspetto per {speed} km/h, quindi il segnale mostra {code}.',
+    artCredit: 'Grafica del segnale: {author}',
   },
   cargo: {
     label: 'Carico',

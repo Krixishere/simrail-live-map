@@ -157,6 +157,8 @@ export interface Dictionary {
     vmax: string;
     /** `{speed}` and `{code}` are filled in: a reading drawn as its Ie-1 class. */
     classNote: string;
+    /** Credit line under the semaphore; `{author}` becomes a link. */
+    artCredit: string;
   };
   cargo: {
     label: string;

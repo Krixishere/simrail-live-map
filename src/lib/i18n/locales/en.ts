@@ -152,6 +152,7 @@ export const en: Dictionary = {
     unknownDesc: 'No reading reported for this signal.',
     vmax: 'Line speed',
     classNote: 'PKP’s Ie-1 rulebook has no separate aspect for {speed} km/h, so the signal shows {code}.',
+    artCredit: 'Signal artwork: {author}',
   },
   cargo: {
     label: 'Cargo',

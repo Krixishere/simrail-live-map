@@ -32,7 +32,12 @@ import {
   Skeleton,
 } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
-import { PKP_ASPECT, PKP_EXACT_ASPECTS, Semaphore } from '@/components/signals/Semaphore';
+import {
+  PKP_ASPECT,
+  PKP_EXACT_ASPECTS,
+  SEMAPHORE_ART_CREDIT,
+  Semaphore,
+} from '@/components/signals/Semaphore';
 import { VehicleArt } from '@/components/vehicles/VehicleArt';
 
 import type { Delay, SteamProfile, Timetable, Train } from '@/lib/simrail/types';
@@ -492,7 +497,32 @@ export function NextSignalCard({ train }: { train: Train }) {
           <p className="truncate font-mono text-[10px] text-muted-foreground/70">{signal.label}</p>
         </div>
       </div>
+
+      <SemaphoreCredit />
     </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+
+/** The semaphore art's author asked to be credited wherever it is shown. */
+function SemaphoreCredit() {
+  const t = useT();
+  const [before, after = ''] = t.signal.artCredit.split('{author}');
+
+  return (
+    <p className="px-1 text-[10px] text-muted-foreground/80">
+      {before}
+      <a
+        href={SEMAPHORE_ART_CREDIT.url}
+        target="_blank"
+        rel="noopener"
+        className="underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
+      >
+        {SEMAPHORE_ART_CREDIT.author}
+      </a>
+      {after}
+    </p>
   );
 }
 

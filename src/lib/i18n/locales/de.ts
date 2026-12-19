@@ -153,6 +153,7 @@ export const de: Dictionary = {
     unknownDesc: 'Keine Meldung für dieses Signal.',
     vmax: 'Streckengeschwindigkeit',
     classNote: 'Die PKP-Vorschrift Ie-1 kennt kein eigenes Signalbild für {speed} km/h, daher wird {code} gezeigt.',
+    artCredit: 'Signalgrafik: {author}',
   },
   cargo: {
     label: 'Ladung',

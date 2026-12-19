@@ -153,6 +153,7 @@ export const pl: Dictionary = {
     unknownDesc: 'Brak odczytu dla tego semafora.',
     vmax: 'Prędkość szlakowa',
     classNote: 'Instrukcja Ie-1 nie ma osobnego sygnału dla {speed} km/h, więc semafor pokazuje {code}.',
+    artCredit: 'Grafika semafora: {author}',
   },
   cargo: {
     label: 'Ładunek',

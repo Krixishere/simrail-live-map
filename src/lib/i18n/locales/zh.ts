@@ -152,6 +152,7 @@ export const zh: Dictionary = {
     unknownDesc: '该信号机没有读数。',
     vmax: '线路速度',
     classNote: 'PKP Ie-1 规程没有 {speed} km/h 的单独信号显示，因此信号机显示 {code}。',
+    artCredit: '信号机图形：{author}',
   },
   cargo: {
     label: '货物',
