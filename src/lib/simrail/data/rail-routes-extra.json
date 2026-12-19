@@ -1,0 +1,172 @@
+{
+ "knownStations": [
+  "adampol",
+  "chełm",
+  "dęblin",
+  "jaszczów",
+  "lublin główny",
+  "minkowice",
+  "motycz",
+  "nałęczów",
+  "puławy",
+  "puławy azoty",
+  "rejowiec",
+  "trawniki",
+  "zawadówka",
+  "świdnik"
+ ],
+ "stations": {
+  "dęblin": [
+   51.577577,
+   21.835129
+  ],
+  "puławy azoty": [
+   51.474639,
+   21.949452
+  ],
+  "puławy": [
+   51.41001,
+   22.012235
+  ],
+  "nałęczów": [
+   51.318086,
+   22.213004
+  ],
+  "motycz": [
+   51.221363,
+   22.424109
+  ],
+  "lublin główny": [
+   51.231323,
+   22.569033
+  ],
+  "adampol": [
+   51.24166,
+   22.650822
+  ],
+  "świdnik": [
+   51.223839,
+   22.694847
+  ],
+  "minkowice": [
+   51.217303,
+   22.764279
+  ],
+  "jaszczów": [
+   51.202264,
+   22.910647
+  ],
+  "trawniki": [
+   51.13599,
+   22.993501
+  ],
+  "rejowiec": [
+   51.117566,
+   23.239066
+  ],
+  "zawadówka": [
+   51.12424,
+   23.354759
+  ],
+  "chełm": [
+   51.141353,
+   23.493963
+  ]
+ },
+ "segments": {
+  "dęblin|puławy azoty": "{vxyHqtgdClIgPtOiYzEaFdCwAhC}@hFi@j\\^bF_@hFwB~N{L~ByAhEuAnEWdFn@xExBnCbCtKbMvCtB`EnA`FDjCi@jFqBxf@aV~EyClDcDfEaGdEgJbvBozFlEwKpEgJjGwJbl@wr@hD}EbDsFrF}Lbk@czA|G_OxGqKbJqKvqB_jB",
+  "puławy|puławy azoty": "osdyHa_~dCz{AsuAnFgE|GqDzFgBvEy@ha@yEhHiB`IoDtNsKhoA_dAdWyTlFcGbGqJpyAeuC",
+  "nałęczów|puławy": "q_xxHogjeCbi@}bAbEgK|C}KbAcFlAkIjAwMxBiw@h@_Kn@mGle@}`DrB{JlCiJ~]ccAtDeJzDiHjGcI~EoE~E}CpIcDfk@uNlDmAvDiBbDwBxDgD`CmCxFmIjEeJdCiHdOyf@pDwJpCoGlSo_@pa@ot@fG_I|WyYtIgIxIoFl^gPzF}DjFaFbGyHjFeJtTgg@~C_KrC{LrAcIvFea@hC{Mtf@mhBrB}JdBcMn@_Hd@iIZwOMmOgAe^CkNnDsmA",
+  "motycz|nałęczów": "aafxHgnqfCnFeuA|Me{BhAcLpAkIzBgKlC_JzNq_@nCoGpFwJdGkIrHmHdsAieAzF{FtF{Hp}@ybBhhC_}ElDuIzlAwcD`yAu}D`CcH`DoM|BmNx\\qiChFac@",
+  "lublin główny|motycz": "odswHuuzgC~o@sfFlAmOf@eNHsMOkLq@aOwA}LeByImJg^gA{FiAeJe@wH_D}v@QoKCmQa@_N{@{KmFef@o@iJYkKAcGj@gkBYoMaAmM{Iwo@{FqZge@isAcLa]",
+  "adampol|lublin główny": "wbuwHm_whCcMm\\uOsc@gEkOuBqK}DaXyDye@}@iFuAgFiAqCsBsDk|@oqAoBcEuAmEcAeFo@mGSkEAaFHiD^cFx@wFlFmYvEo^fAiKdIi~@h@qEx@kEvAcFhBsExBuDlCaDj@i@vT}I",
+  "adampol|świdnik": "kcwwHs~fiCvTaIpEuBtCoBbQsNbEeEbFkHjDcHhCcHfBqGpAmGlByN`[unD",
+  "minkowice|świdnik": "_tswHyqoiCfAeK|L{uAh@eN@kIyBkeE@eITaIhAwMhAoHvTmaA",
+  "jaszczów|minkowice": "ckrwHwc}iC|l@qiCfBwJpA{MX_Iv@i|@A_HW{GmAiLaXcjBk@sGW{GBkLx_@ktKd@uIzAyLzAuGpQai@tJo[",
+  "jaszczów|trawniki": "cmowHqvyjCnLc[pMo_@bCsFpCsEdDaEfQaOpUeOleCs|AxFsCzc@eR`d@mQfDkB~CkCtC_DjC}DjDaIje@mxA~BcJpBqJjP{bAnBwG`KeXtJaY",
+  "rejowiec|trawniki": "}nbwHk|ikC~Twm@fBgG~BwLn@eFh@iHT}FDeLeEgaCCsHL_Hhb@o}IzD}y@j@gPjCyf@xIckBC}MgB}o@EcH`JawFFoKYmK}NyzCOsIHmHj@_JtAwKb\\klBn@mGxCoh@",
+  "rejowiec|zawadówka": "y{~vHe{ylChBac@~EebA`@eGp@eFlBaIxBkFpCiEdOiQdCwExAcEzF_WrAyIv@kLFwLi@yL{AeLmU__A}AkHoLqx@s~@qgFgAgHs@wJI_DDqGbA_TlEoh@",
+  "chełm|zawadówka": "oe`wHgnpmCfM{rAh@eKjBym@BmKsCcq@qAyKsHk_@qCoH}IgQ}BoH{Imi@yAmMoIq`A{@cF{FuVgA}IQwDEaGD}bA_@kKu@{IiBiL_`@_~As@kDu@uFk@cLiHmqD"
+ },
+ "segmentColors": {
+  "dęblin|puławy azoty": [
+   [
+    0,
+    0
+   ]
+  ],
+  "puławy|puławy azoty": [
+   [
+    0,
+    0
+   ]
+  ],
+  "nałęczów|puławy": [
+   [
+    0,
+    0
+   ]
+  ],
+  "motycz|nałęczów": [
+   [
+    0,
+    0
+   ]
+  ],
+  "lublin główny|motycz": [
+   [
+    0,
+    0
+   ]
+  ],
+  "adampol|lublin główny": [
+   [
+    0,
+    0
+   ]
+  ],
+  "adampol|świdnik": [
+   [
+    0,
+    0
+   ]
+  ],
+  "minkowice|świdnik": [
+   [
+    0,
+    0
+   ]
+  ],
+  "jaszczów|minkowice": [
+   [
+    0,
+    0
+   ]
+  ],
+  "jaszczów|trawniki": [
+   [
+    0,
+    0
+   ]
+  ],
+  "rejowiec|trawniki": [
+   [
+    0,
+    0
+   ]
+  ],
+  "rejowiec|zawadówka": [
+   [
+    0,
+    0
+   ]
+  ],
+  "chełm|zawadówka": [
+   [
+    0,
+    0
+   ]
+  ]
+ },
+ "generatedFrom": "SimRail live API (stations, timetables) + OpenStreetMap (track geometry, © OpenStreetMap contributors, ODbL 1.0)"
+}

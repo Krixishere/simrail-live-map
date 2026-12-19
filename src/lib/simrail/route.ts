@@ -11,7 +11,8 @@ import type { LatLng, RawTimetable } from './types';
  * Joining the two gives the path a train will actually take.
  *
  * The file is ~170 kB, so it is loaded lazily the first time a route is
- * needed, never as part of the initial bundle.
+ * needed, never as part of the initial bundle. Regions the game gained since
+ * come from `data/rail-routes-extra.json` (see `mergeRailData`).
  */
 
 /** `[lat, lng]` — the tuple Leaflet takes directly. */
@@ -60,10 +61,31 @@ interface LoadedRailData extends RailData {
 
 let railDataPromise: Promise<LoadedRailData> | null = null;
 
+/**
+ * The vendored map-v2 data plus `rail-routes-extra.json`: regions added to
+ * the game since (e.g. the Region Lubelski DLC), generated from the live API
+ * and OpenStreetMap by `scripts/update-network.mjs`. The extra file only
+ * adds stations and segments, so on any overlap the vendored data wins.
+ */
+export function mergeRailData(base: RailData, extra: Partial<RailData>): RailData {
+  return {
+    knownStations: [...new Set([...base.knownStations, ...(extra.knownStations ?? [])])],
+    stations: { ...extra.stations, ...base.stations },
+    segments: { ...extra.segments, ...base.segments },
+    segmentColors: { ...extra.segmentColors, ...base.segmentColors },
+  };
+}
+
 export function loadRailData(): Promise<LoadedRailData> {
-  railDataPromise ??= import('./data/rail-routes.json')
-    .then((mod) => {
-      const data = (mod.default ?? mod) as unknown as RailData;
+  railDataPromise ??= Promise.all([
+    import('./data/rail-routes.json'),
+    import('./data/rail-routes-extra.json'),
+  ])
+    .then(([baseMod, extraMod]) => {
+      const data = mergeRailData(
+        (baseMod.default ?? baseMod) as unknown as RailData,
+        (extraMod.default ?? extraMod) as unknown as Partial<RailData>,
+      );
       return { ...data, known: new Set(data.knownStations) };
     })
     .catch((error: unknown) => {

@@ -1,0 +1,49 @@
+# Keeps the map's yellow SimRail network in step with the game.
+#
+# Once a day, scripts/update-network.mjs compares the live API's dispatch
+# stations with the map's data. When SimRail adds a region (a new DLC), it
+# finds the new stations, works out their neighbours from the live
+# timetables, draws the track between them from OpenStreetMap and writes
+# src/lib/simrail/data/rail-routes-extra.json. A changed file is committed
+# to the default branch, which redeploys the site.
+#
+# Run it by hand from the Actions tab ("Run workflow") after a DLC release.
+name: Update SimRail network
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-network
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Look for new stations and draw their track
+        run: node scripts/update-network.mjs
+
+      - name: Commit the new network
+        run: |
+          if git diff --quiet -- src/lib/simrail/data/rail-routes-extra.json; then
+            echo "The network is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/simrail/data/rail-routes-extra.json
+          git commit -m "Update the SimRail network from the live API and OpenStreetMap"
+          git push

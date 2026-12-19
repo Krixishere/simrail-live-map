@@ -178,6 +178,44 @@ don't say where the game ends; with this layer on, those tiles are drawn in
 grey underneath it. The layer has its own pane below the overlay pane, so a
 selected train's route always stays on top.
 
+### New regions: the network updates itself
+
+The map-v2 dataset only knows the stations that existed when it was made, so
+a new DLC (Region Lubelski, for one) would never turn yellow on its own.
+`scripts/update-network.mjs` closes that gap, and a GitHub Actions workflow
+(`.github/workflows/update-network.yml`) runs it every day:
+
+1. It reads every dispatch station on every server from the live API and
+   keeps the ones the map does not know.
+2. It works out which stations are neighbours from the live timetables: two
+   stations a train calls at one after the other.
+3. For each new pair it draws the real track from OpenStreetMap (Overpass):
+   the shortest path along `railway=rail` between the two, where each station
+   may start from any of its parallel tracks.
+4. It writes `src/lib/simrail/data/rail-routes-extra.json`, which `route.ts`
+   merges with the vendored file, and the workflow commits it, which
+   redeploys the site.
+
+It only ever adds: nothing in the vendored data is changed, and a run where
+the API or OpenStreetMap is down changes nothing. After a DLC release you can
+also start it by hand from the Actions tab ("Run workflow"), or locally with
+`npm run network:update`. Region Lubelski (Dęblin – Lublin – Chełm, line 7)
+was generated this way, from the DLC's station list and OpenStreetMap's
+line 7.
+
+GitHub pauses scheduled workflows in a repository with no activity for 60
+days; re-enable it in the Actions tab if that happens.
+
+### People on the site
+
+The lobby and the map's stats bar show how many people have the site open.
+Each tab keeps one WebSocket to a single Durable Object (`worker/presence.ts`),
+which counts the open sockets and pushes the new number when someone joins or
+leaves. It uses the hibernation API, so it sleeps between joins and leaves and
+costs one request per visit. `worker/index.ts` is the Worker's entry point: it
+sends `/api/presence` there and everything else to the OpenNext handler.
+Under `next dev` there is no Worker, and the count is simply hidden.
+
 ### Station panel: the dispatcher's board
 
 Clicking a station opens its departure and arrival board. SimRail has no
@@ -459,6 +497,10 @@ app keeps working with reduced accuracy rather than breaking.
 
 Game data © SimRail. Basemaps © Esri, © OpenStreetMap contributors, © OpenTopoMap.
 Real-world rail overlay © OpenStreetMap contributors, via OpenRailwayMap.
+Track geometry of regions added since the map-v2 data (`rail-routes-extra.json`,
+e.g. Region Lubelski) © OpenStreetMap contributors, available under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/); that file
+is a derived database and is offered under the ODbL as well.
 Vehicle photos, per-unit specs, real signal positions, non-playable/remote
 station lists and route track geometry via [`simrail/map-v2`](https://github.com/simrail/map-v2)
 (AGPL-3.0) — see the table above for exactly which files.
