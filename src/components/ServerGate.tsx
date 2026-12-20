@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Eye, Loader2, Search } from 'lucide-react';
+import { Eye, Loader2, PowerOff, RotateCcw, Search, X } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/primitives';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { useT } from '@/lib/i18n';
 import { useSiteOnline } from '@/lib/presence';
+import type { ServerKick } from '@/lib/simrail/serverWatch';
 import type { Server } from '@/lib/simrail/types';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +28,9 @@ interface ServerGateProps {
   onSelect: (code: string) => void;
   /** Current accent hex, e.g. `"#38bdf8"` — marks the row being entered. */
   accent: string;
+  /** Why the map just sent the viewer back here, if it did. */
+  notice?: ServerKick | null;
+  onDismissNotice?: () => void;
 }
 
 const ALL_REGIONS = '__all__';
@@ -37,7 +41,14 @@ const ROW_GRID =
 
 const formatRegion = (region: string) => region.replace(/_/g, ' ');
 
-export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateProps) {
+export function ServerGate({
+  servers,
+  isLoading,
+  onSelect,
+  accent,
+  notice,
+  onDismissNotice,
+}: ServerGateProps) {
   const t = useT();
   const siteOnline = useSiteOnline();
   const reduceMotion = useReducedMotion();
@@ -99,6 +110,17 @@ export function ServerGate({ servers, isLoading, onSelect, accent }: ServerGateP
           </span>
           <LanguagePicker />
         </div>
+
+        {notice && (
+          <KickNotice
+            notice={notice}
+            canRejoin={
+              notice.reason === 'reset' && servers.some((s) => s.code === notice.server && s.isActive)
+            }
+            onRejoin={() => handleSelect(notice.server)}
+            onDismiss={onDismissNotice}
+          />
+        )}
 
         <section
           aria-labelledby="gate-title"
@@ -367,5 +389,100 @@ function GateSkeleton({ label }: { label: string }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * Why the map came back here: a station-style service notice above the
+ * board. A restart offers the way straight back; a shutdown does not.
+ */
+function KickNotice({
+  notice,
+  canRejoin,
+  onRejoin,
+  onDismiss,
+}: {
+  notice: ServerKick;
+  canRejoin: boolean;
+  onRejoin: () => void;
+  onDismiss?: () => void;
+}) {
+  const t = useT();
+  const reduceMotion = useReducedMotion();
+  const code = notice.server.toUpperCase();
+  const isReset = notice.reason === 'reset';
+  const title = { offline: t.kick.offlineTitle, reset: t.kick.resetTitle, unavailable: t.kick.unavailableTitle }[
+    notice.reason
+  ];
+  const body = { offline: t.kick.offlineBody, reset: t.kick.resetBody, unavailable: t.kick.unavailableBody }[
+    notice.reason
+  ];
+
+  return (
+    <motion.div
+      role="alert"
+      data-kick-notice={notice.reason}
+      initial={reduceMotion ? false : { opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        'relative mb-4 flex items-start gap-3.5 overflow-hidden rounded-xl border bg-card py-4 pl-5 pr-12 sm:mb-6 sm:items-center sm:gap-4 sm:pl-6',
+        isReset ? 'border-amber-500/40' : 'border-signal-stop/40',
+      )}
+    >
+      {/* The coloured edge reads like the stripe on a disruption notice. */}
+      <span
+        aria-hidden
+        className={cn('absolute inset-y-0 left-0 w-1.5', isReset ? 'bg-amber-500' : 'bg-signal-stop')}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          'grid h-10 w-10 shrink-0 place-items-center rounded-full',
+          isReset ? 'bg-amber-500/15 text-amber-500' : 'bg-signal-stop/15 text-signal-stop',
+        )}
+      >
+        {isReset ? <RotateCcw className="h-5 w-5" /> : <PowerOff className="h-5 w-5" />}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="font-board text-xl font-bold leading-tight sm:text-2xl">
+          {title.replace('{server}', code)}
+        </p>
+        <p className="mt-0.5 text-pretty text-sm leading-snug text-muted-foreground">{body}</p>
+        {canRejoin && (
+          <button
+            type="button"
+            onClick={onRejoin}
+            className="mt-3 inline-flex h-9 items-center gap-2 rounded-lg bg-board px-3.5 font-board text-base font-bold text-board-ink transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+          >
+            <RotateCcw className="h-4 w-4" />
+            {t.kick.rejoin.replace('{server}', code)}
+          </button>
+        )}
+      </div>
+
+      {canRejoin && (
+        <button
+          type="button"
+          onClick={onRejoin}
+          className="hidden h-10 shrink-0 items-center gap-2 rounded-lg bg-board px-4 font-board text-lg font-bold text-board-ink transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+        >
+          <RotateCcw className="h-4 w-4" />
+          {t.kick.rejoin.replace('{server}', code)}
+        </button>
+      )}
+
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={t.common.close}
+          className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </motion.div>
   );
 }

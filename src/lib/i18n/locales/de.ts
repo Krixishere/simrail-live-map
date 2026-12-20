@@ -234,4 +234,13 @@ export const de: Dictionary = {
     viewersTitle: 'So viele Leute haben das gerade geöffnet',
     watchingNow: 'Schauen gerade zu: {n}',
   },
+  kick: {
+    offlineTitle: "Server {server} wurde abgeschaltet",
+    resetTitle: "Server {server} wurde neu gestartet",
+    unavailableTitle: "Server {server} ist gerade nicht verfügbar",
+    offlineBody: "Die Karte dieses Servers wurde geschlossen. Wähle einen anderen Server aus der Liste.",
+    resetBody: "Alle Züge und Stellwerke haben von vorn begonnen. Du kannst zurückkehren oder einen anderen Server wählen.",
+    unavailableBody: "Er ist offline oder existiert nicht. Wähle einen anderen aus der Liste.",
+    rejoin: "Zurück zu {server}",
+  },
 };

@@ -234,4 +234,13 @@ export const es: Dictionary = {
     viewersTitle: 'Personas que lo tienen abierto ahora',
     watchingNow: 'Viendo ahora: {n}',
   },
+  kick: {
+    offlineTitle: "El servidor {server} se ha apagado",
+    resetTitle: "El servidor {server} se ha reiniciado",
+    unavailableTitle: "El servidor {server} no está disponible ahora",
+    offlineBody: "Su mapa se ha cerrado. Elige otro servidor de la lista.",
+    resetBody: "Todos los trenes y puestos de mando empezaron de nuevo. Puedes volver a él o elegir otro servidor.",
+    unavailableBody: "Está apagado o no existe. Elige otro de la lista.",
+    rejoin: "Volver a {server}",
+  },
 };

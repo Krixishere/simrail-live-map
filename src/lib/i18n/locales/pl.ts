@@ -234,4 +234,13 @@ export const pl: Dictionary = {
     viewersTitle: 'Tyle osób ma to teraz otwarte',
     watchingNow: 'Oglądających teraz: {n}',
   },
+  kick: {
+    offlineTitle: "Serwer {server} został wyłączony",
+    resetTitle: "Serwer {server} został zrestartowany",
+    unavailableTitle: "Serwer {server} jest teraz niedostępny",
+    offlineBody: "Mapa tego serwera się zamknęła. Wybierz inny serwer z listy.",
+    resetBody: "Wszystkie pociągi i nastawnie zaczęły od nowa. Możesz wrócić na ten serwer albo wybrać inny.",
+    unavailableBody: "Jest wyłączony albo nie ma takiego serwera. Wybierz inny z listy.",
+    rejoin: "Wróć na {server}",
+  },
 };

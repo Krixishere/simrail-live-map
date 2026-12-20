@@ -233,4 +233,13 @@ export const it: Dictionary = {
     viewersTitle: 'Persone che lo hanno aperto adesso',
     watchingNow: 'Lo guardano ora: {n}',
   },
+  kick: {
+    offlineTitle: "Il server {server} è stato spento",
+    resetTitle: "Il server {server} è stato riavviato",
+    unavailableTitle: "Il server {server} non è disponibile ora",
+    offlineBody: "La sua mappa è stata chiusa. Scegli un altro server dalla lista.",
+    resetBody: "Tutti i treni e le cabine di manovra sono ripartiti da zero. Puoi tornarci o scegliere un altro server.",
+    unavailableBody: "È spento o non esiste. Scegline un altro dalla lista.",
+    rejoin: "Torna su {server}",
+  },
 };

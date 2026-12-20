@@ -188,6 +188,8 @@ export function useTrains(server: string | null) {
     trains: tracked.trains,
     error: trainsQuery.error ?? positionsQuery.error,
     isLoading: trainsQuery.isLoading,
+    /** The last `/trains` answer as it came, for `useServerWatch`. */
+    snapshot: trainsQuery.data,
   };
 }
 

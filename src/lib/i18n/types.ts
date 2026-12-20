@@ -257,6 +257,16 @@ export interface Dictionary {
     /** In a train or station panel; `{n}` people, this tab included. */
     watchingNow: string;
   };
+  /** Note on the server list after the map left a server; `{server}` is its code. */
+  kick: {
+    offlineTitle: string;
+    resetTitle: string;
+    unavailableTitle: string;
+    offlineBody: string;
+    resetBody: string;
+    unavailableBody: string;
+    rejoin: string;
+  };
 }
 
 export const LOCALES = [

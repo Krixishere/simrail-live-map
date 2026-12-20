@@ -233,4 +233,13 @@ export const uk: Dictionary = {
     viewersTitle: 'Стільки людей зараз це відкрили',
     watchingNow: 'Дивляться зараз: {n}',
   },
+  kick: {
+    offlineTitle: "Сервер {server} вимкнено",
+    resetTitle: "Сервер {server} перезапущено",
+    unavailableTitle: "Сервер {server} зараз недоступний",
+    offlineBody: "Мапу цього сервера закрито. Обери інший сервер зі списку.",
+    resetBody: "Усі поїзди й диспетчерські почали спочатку. Можеш повернутися на нього або обрати інший.",
+    unavailableBody: "Він вимкнений або не існує. Обери інший зі списку.",
+    rejoin: "Назад на {server}",
+  },
 };

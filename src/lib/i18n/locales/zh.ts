@@ -233,4 +233,13 @@ export const zh: Dictionary = {
     viewersTitle: '此刻打开它的人数',
     watchingNow: '正在看：{n}',
   },
+  kick: {
+    offlineTitle: "服务器 {server} 已关闭",
+    resetTitle: "服务器 {server} 已重启",
+    unavailableTitle: "服务器 {server} 现在不可用",
+    offlineBody: "这个服务器的地图已关闭。请从列表中选择其他服务器。",
+    resetBody: "所有列车和信号楼都已重新开始。你可以回到这个服务器，或选择其他服务器。",
+    unavailableBody: "它已离线或不存在。请从列表中选择其他服务器。",
+    rejoin: "回到 {server}",
+  },
 };

@@ -233,4 +233,13 @@ export const en: Dictionary = {
     viewersTitle: 'People who have this open right now',
     watchingNow: 'Watching now: {n}',
   },
+  kick: {
+    offlineTitle: "Server {server} was shut down",
+    resetTitle: "Server {server} was restarted",
+    unavailableTitle: "Server {server} is not available right now",
+    offlineBody: "Its map has closed. Pick another server from the list.",
+    resetBody: "Every train and signal box started over. You can go back to it or pick another server.",
+    unavailableBody: "It is offline or does not exist. Pick another one from the list.",
+    rejoin: "Back to {server}",
+  },
 };

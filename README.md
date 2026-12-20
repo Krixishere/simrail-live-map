@@ -216,6 +216,23 @@ costs one request per visit. `worker/index.ts` is the Worker's entry point: it
 sends `/api/presence` there and everything else to the OpenNext handler.
 Under `next dev` there is no Worker, and the count is simply hidden.
 
+### When a server goes away
+
+SimRail does not announce shutdowns or restarts, so `useServerWatch`
+(`src/lib/simrail/serverWatch.ts`) reads them from what the map can see:
+
+- the server list marks the server offline (also on opening a `/[server]`
+  link to a server that is off or does not exist);
+- every train id is replaced between two polls, or the in-game clock jumps
+  back by over 20 minutes: a restart;
+- SimRail answers with no trains at all for over a minute: the server list is
+  checked again at once, and after two and a half minutes it counts as off.
+
+Fetch errors alone never send anyone away, since they are more often our own
+connection than the server. When it fires, the map goes back to the server
+list with a note saying what happened; after a restart the note has a button
+straight back in.
+
 ### Most watched
 
 The same socket also says which server the map shows and which train or

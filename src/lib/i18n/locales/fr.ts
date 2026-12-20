@@ -234,4 +234,13 @@ export const fr: Dictionary = {
     viewersTitle: 'Nombre de personnes qui l’ont ouvert en ce moment',
     watchingNow: 'Spectateurs : {n}',
   },
+  kick: {
+    offlineTitle: "Le serveur {server} a été arrêté",
+    resetTitle: "Le serveur {server} a redémarré",
+    unavailableTitle: "Le serveur {server} est indisponible pour le moment",
+    offlineBody: "Sa carte s’est fermée. Choisissez un autre serveur dans la liste.",
+    resetBody: "Tous les trains et postes d’aiguillage sont repartis de zéro. Vous pouvez y retourner ou choisir un autre serveur.",
+    unavailableBody: "Il est hors ligne ou n’existe pas. Choisissez-en un autre dans la liste.",
+    rejoin: "Retour sur {server}",
+  },
 };

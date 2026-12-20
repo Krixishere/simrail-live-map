@@ -38,6 +38,7 @@ import type { LatLng, Station, Train } from '@/lib/simrail/types';
 import { useT } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { useWatch } from '@/lib/presence';
+import { useServerWatch, type ServerKick } from '@/lib/simrail/serverWatch';
 
 /**
  * Leaflet reads `window` during module evaluation, so the map must never be
@@ -90,32 +91,41 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   });
 
   const { servers, isLoading: serversLoading, error: serversError } = useServers();
-  const { trains, error: trainsError } = useTrains(serverCode);
+  const { trains, error: trainsError, snapshot: trainsSnapshot } = useTrains(serverCode);
   const { stations } = useStations(serverCode);
-  const { getGameTime } = useGameTime(serverCode);
+  const { getGameTime, gameTimeMs } = useGameTime(serverCode);
 
-  // A `/[server]` link is trusted only as far as its shape — a stale bookmark
-  // or typo'd code falls back to the picker once the live list says it isn't
-  // real, rather than sitting on a server that will never return data.
-  //
-  // Checked once: the server list re-polls every few minutes, and re-running
-  // this on each refresh used to throw the user back to the picker even after
-  // they had chosen a different, valid server from it.
-  const deepLinkChecked = useRef(false);
+  const restoreChecked = useRef(false);
+
+  // Shut down, restarted, or never there (a stale `/[server]` bookmark): back
+  // to the server list, with a note saying why. See `useServerWatch`.
+  const [notice, setNotice] = useState<ServerKick | null>(null);
+  const kickReason = useServerWatch({
+    server: serverCode,
+    servers,
+    snapshot: trainsSnapshot,
+    trainsError,
+    gameTimeMs,
+  });
   useEffect(() => {
-    if (!initialCode || servers.length === 0 || deepLinkChecked.current) return;
-    deepLinkChecked.current = true;
-    if (!servers.some((s) => s.code === initialCode && s.isActive)) {
-      // Reacting to the server list arriving from the network.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setServerCode(null);
-      setGateOpen(true);
-      window.history.replaceState(null, '', '/');
+    if (!kickReason || !serverCode || gateOpen) return;
+    // Don't let the "restore last server" step below walk straight back in.
+    restoreChecked.current = true;
+    if (kickReason !== 'reset' && window.localStorage.getItem(STORAGE_KEY) === serverCode) {
+      window.localStorage.removeItem(STORAGE_KEY);
     }
-  }, [initialCode, servers]);
+    // Reacting to what the server watch saw on the network.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNotice({ server: serverCode, reason: kickReason });
+    setServerCode(null);
+    setGateOpen(true);
+    setSelectedTrainId(null);
+    setSelectedStationId(null);
+    setFollowTrainId(null);
+    window.history.replaceState(null, '', '/');
+  }, [kickReason, serverCode, gateOpen]);
 
   // Restore the previous server without showing the gate again.
-  const restoreChecked = useRef(false);
   useEffect(() => {
     if (serverCode || servers.length === 0 || restoreChecked.current) return;
     restoreChecked.current = true;
@@ -130,6 +140,7 @@ export function MapView({ initialServer }: MapViewProps = {}) {
   }, [servers, serverCode]);
 
   const handleServerChange = useCallback((code: string) => {
+    setNotice(null);
     setServerCode(code);
     setGateOpen(false);
     setSelectedTrainId(null);
@@ -258,6 +269,8 @@ export function MapView({ initialServer }: MapViewProps = {}) {
         isLoading={serversLoading}
         onSelect={handleServerChange}
         accent={accent}
+        notice={notice}
+        onDismissNotice={() => setNotice(null)}
       />
     );
   }

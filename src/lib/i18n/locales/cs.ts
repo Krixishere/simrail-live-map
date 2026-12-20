@@ -233,4 +233,13 @@ export const cs: Dictionary = {
     viewersTitle: 'Tolik lidí to má právě otevřené',
     watchingNow: 'Právě sleduje: {n}',
   },
+  kick: {
+    offlineTitle: "Server {server} byl vypnut",
+    resetTitle: "Server {server} byl restartován",
+    unavailableTitle: "Server {server} teď není dostupný",
+    offlineBody: "Mapa tohoto serveru se zavřela. Vyber jiný server ze seznamu.",
+    resetBody: "Všechny vlaky a stavědla začaly znovu. Můžeš se na něj vrátit, nebo vybrat jiný.",
+    unavailableBody: "Je vypnutý nebo neexistuje. Vyber jiný ze seznamu.",
+    rejoin: "Zpět na {server}",
+  },
 };
