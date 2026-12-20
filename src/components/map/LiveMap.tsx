@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useRef } from 'react';
 import { MapContainer, Marker, TileLayer, Tooltip, ZoomControl, useMap } from 'react-leaflet';
 import type { Map as LeafletMap } from 'leaflet';
 import './markers.css';
+import { RailOnlyTileLayer } from './RailOnlyTileLayer';
 
 import type { LatLng, RawTimetable, Station, SteamProfile, Train } from '@/lib/simrail/types';
 import {
@@ -152,7 +153,18 @@ export default function LiveMap({
           top of the base — that source publishes rail infrastructure only,
           with no roads or labels of its own, so it's always paired with a
           plain base rather than used standalone. */}
-      {style.overlayUrl && (
+      {style.overlayUrl?.includes('openrailwaymap') ? (
+        <RailOnlyTileLayer
+          key={`${style.id}-overlay-${ormClass}`}
+          className={ormClass}
+          opacity={ormOpacity}
+          url={style.overlayUrl}
+          attribution={style.overlayAttribution}
+          maxZoom={19}
+          maxNativeZoom={style.maxNativeZoom}
+          updateWhenZooming={false}
+        />
+      ) : style.overlayUrl && (
         <TileLayer
           key={`${style.id}-overlay-${ormClass}`}
           className={style.overlayUrl.includes('openrailwaymap') ? ormClass : undefined}
@@ -175,7 +187,7 @@ export default function LiveMap({
       */}
       {/* The `openrailwaymap` style already draws these tiles as its overlay. */}
       {showRailwayTracks && !style.overlayUrl?.includes('openrailwaymap') && (
-        <TileLayer
+        <RailOnlyTileLayer
           key={`orm-standard-${ormClass}`}
           className={ormClass}
           opacity={ormOpacity}

@@ -248,6 +248,18 @@ export function TrainsLayer({
           rotation: null,
         };
         marker.on('click', () => onSelectRef.current(created.train));
+        // The tooltip shares the marker's glide transition so it rides along
+        // with the train, but Leaflet reuses its element between hovers: on
+        // opening it would glide in from wherever it was last shown (or from
+        // the map's corner the first time). Place it at once instead.
+        marker.on('tooltipopen', (event: L.TooltipEvent) => {
+          const element = event.tooltip.getElement();
+          if (!element) return;
+          element.style.transition = 'none';
+          event.tooltip.update();
+          void element.offsetWidth;
+          element.style.transition = '';
+        });
         // Built lazily on hover, from whatever the latest poll says.
         marker.bindTooltip(() => tooltipHtml(created.train, labelsRef.current), {
           direction: 'top',
