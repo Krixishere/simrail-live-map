@@ -420,7 +420,7 @@ export function NextSignalCard({ train }: { train: Train }) {
 /* -------------------------------------------------------------------------- */
 
 /** The semaphore art's author asked to be credited wherever it is shown. */
-function SemaphoreCredit() {
+export function SemaphoreCredit() {
   const t = useT();
   const [before, after = ''] = t.signal.artCredit.split('{author}');
 
@@ -447,7 +447,7 @@ function SemaphoreCredit() {
  * the colour of that kind. Without a photo the box says so instead of
  * standing in a drawing.
  */
-function TrainHero({
+export function TrainHero({
   lead,
   kind,
   code,
@@ -534,7 +534,7 @@ function formationText(
  * The whole train at a glance: totals, a to-scale strip of every vehicle, and
  * the vehicles grouped by type with their photos.
  */
-function ConsistSection({
+export function ConsistSection({
   consist,
   kind,
   timetable,
@@ -816,7 +816,7 @@ function PhotoCredit({ credit, className }: { credit: VehiclePhotoCredit; classN
 
 /* -------------------------------------------------------------------------- */
 
-function TimetableSection({
+export function TimetableSection({
   loading,
   timetable,
   currentIndex,

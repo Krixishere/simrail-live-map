@@ -40,6 +40,10 @@ export const pl: Dictionary = {
     notFound: 'Ten pociąg obecnie nie kursuje',
     notFoundDesc: 'Mógł zakończyć trasę albo opuścić serwer.',
     loading: 'Czekam na ten pociąg…',
+    limitAtSignal: "Limit na semaforze",
+    inDistance: "za {distance}",
+    noLimit: "bez ograniczenia",
+    nextStop: "Najbliższy postój",
   },
   layers: {
     legend: 'Legenda',

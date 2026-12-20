@@ -42,6 +42,12 @@ export interface Dictionary {
     notFound: string;
     notFoundDesc: string;
     loading: string;
+    /** Label of the speed bar's mark: the next signal's limit. */
+    limitAtSignal: string;
+    /** `{distance}` is formatted, e.g. "900 m". */
+    inDistance: string;
+    noLimit: string;
+    nextStop: string;
   };
   layers: {
     /** Heading over the line keys. */

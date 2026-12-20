@@ -39,6 +39,10 @@ export const cs: Dictionary = {
     notFound: 'Tento vlak momentálně nejede',
     notFoundDesc: 'Možná dokončil jízdu nebo opustil server.',
     loading: 'Čekání na tento vlak…',
+    limitAtSignal: "Limit na návěstidle",
+    inDistance: "za {distance}",
+    noLimit: "bez omezení",
+    nextStop: "Další zastávka",
   },
   layers: {
     legend: 'Legenda',

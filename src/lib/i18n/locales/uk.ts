@@ -39,6 +39,10 @@ export const uk: Dictionary = {
     notFound: 'Цей потяг зараз не курсує',
     notFoundDesc: 'Можливо, він завершив рейс або покинув сервер.',
     loading: 'Очікування цього потяга…',
+    limitAtSignal: "Обмеження на світлофорі",
+    inDistance: "через {distance}",
+    noLimit: "без обмежень",
+    nextStop: "Наступна зупинка",
   },
   layers: {
     legend: 'Легенда',

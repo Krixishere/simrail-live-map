@@ -39,6 +39,10 @@ export const zh: Dictionary = {
     notFound: '该列车目前未在运行',
     notFoundDesc: '可能已完成行程或已离开服务器。',
     loading: '正在等待该列车…',
+    limitAtSignal: "信号机处限速",
+    inDistance: "还有 {distance}",
+    noLimit: "无限速",
+    nextStop: "下一站",
   },
   layers: {
     legend: '图例',

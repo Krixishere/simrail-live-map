@@ -40,6 +40,10 @@ export const fr: Dictionary = {
     notFound: "Ce train ne circule pas actuellement",
     notFoundDesc: 'Il a peut-être terminé son trajet ou quitté le serveur.',
     loading: 'En attente de ce train…',
+    limitAtSignal: "Limite au signal",
+    inDistance: "dans {distance}",
+    noLimit: "sans restriction",
+    nextStop: "Prochain arrêt",
   },
   layers: {
     legend: 'Légende',
