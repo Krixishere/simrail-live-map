@@ -59,6 +59,8 @@ export interface LiveMapProps {
   selectedTimetable: RawTimetable | null;
   /** Recentres once when set; the parent clears it after the pan. */
   focusTarget: LatLng | null;
+  /** Zoom a focus flies in to (never out). Defaults to 12. */
+  focusZoom?: number;
   /** Position the camera should stay locked to, refreshed every poll. */
   followTarget: LatLng | null;
   onSelectTrain: (train: Train) => void;
@@ -89,6 +91,7 @@ export default function LiveMap({
   accent,
   selectedTimetable,
   focusTarget,
+  focusZoom = 12,
   followTarget,
   onSelectTrain,
   onSelectStation,
@@ -216,7 +219,7 @@ export default function LiveMap({
       {showGameNetwork && <GameNetworkLayer lightBasemap={style.isLight} />}
 
       <ZoomControl position="bottomright" />
-      <FocusController target={focusTarget} />
+      <FocusController target={focusTarget} zoom={focusZoom} />
       <FollowController target={followTarget} durationMs={POLL_INTERVALS.positions} />
 
       <StaticStationsLayer
@@ -444,7 +447,7 @@ function SizeWatcher() {
 }
 
 /** Flies to a one-shot target when the parent asks for it. */
-function FocusController({ target }: { target: LatLng | null }) {
+function FocusController({ target, zoom }: { target: LatLng | null; zoom: number }) {
   const map: LeafletMap = useMap();
   const lastTarget = useRef<LatLng | null>(null);
 
@@ -454,11 +457,11 @@ function FocusController({ target }: { target: LatLng | null }) {
     if (!target || !isValidPosition(target) || target === lastTarget.current) return;
     lastTarget.current = target;
 
-    map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 12), {
+    map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), zoom), {
       duration: 0.9,
       easeLinearity: 0.25,
     });
-  }, [target, map]);
+  }, [target, zoom, map]);
 
   return null;
 }

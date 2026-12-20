@@ -39,6 +39,10 @@ export const en: Dictionary = {
     notFound: "This train isn't running",
     notFoundDesc: 'It may have finished its journey or left the server.',
     loading: 'Waiting for this train…',
+    limitAtSignal: "Limit at the signal",
+    inDistance: "in {distance}",
+    noLimit: "no restriction",
+    nextStop: "Next stop",
   },
   layers: {
     legend: 'Legend',

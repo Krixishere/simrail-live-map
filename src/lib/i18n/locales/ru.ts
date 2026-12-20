@@ -39,6 +39,10 @@ export const ru: Dictionary = {
     notFound: 'Этот поезд сейчас не в пути',
     notFoundDesc: 'Возможно, он завершил рейс или покинул сервер.',
     loading: 'Ожидание этого поезда…',
+    limitAtSignal: "Ограничение на светофоре",
+    inDistance: "через {distance}",
+    noLimit: "без ограничений",
+    nextStop: "Следующая остановка",
   },
   layers: {
     legend: 'Легенда',
