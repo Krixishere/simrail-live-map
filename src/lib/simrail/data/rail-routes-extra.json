@@ -86,7 +86,9 @@
   "jaszczów|trawniki": "cmowHqvyjCnLc[pMo_@bCsFpCsEdDaEfQaOpUeOleCs|AxFsCzc@eR`d@mQfDkB~CkCtC_DjC}DjDaIje@mxA~BcJpBqJjP{bAnBwG`KeXtJaY",
   "rejowiec|trawniki": "}nbwHk|ikC~Twm@fBgG~BwLn@eFh@iHT}FDeLeEgaCCsHL_Hhb@o}IzD}y@j@gPjCyf@xIckBC}MgB}o@EcH`JawFFoKYmK}NyzCOsIHmHj@_JtAwKb\\klBn@mGxCoh@",
   "rejowiec|zawadówka": "y{~vHe{ylChBac@~EebA`@eGp@eFlBaIxBkFpCiEdOiQdCwExAcEzF_WrAyIv@kLFwLi@yL{AeLmU__A}AkHoLqx@s~@qgFgAgHs@wJI_DDqGbA_TlEoh@",
-  "chełm|zawadówka": "oe`wHgnpmCfM{rAh@eKjBym@BmKsCcq@qAyKsHk_@qCoH}IgQ}BoH{Imi@yAmMoIq`A{@cF{FuVgA}IQwDEaGD}bA_@kKu@{IiBiL_`@_~As@kDu@uFk@cLiHmqD"
+  "chełm|zawadówka": "oe`wHgnpmCfM{rAh@eKjBym@BmKsCcq@qAyKsHk_@qCoH}IgQ}BoH{Imi@yAmMoIq`A{@cF{FuVgA}IQwDEaGD}bA_@kKu@{IiBiL_`@_~As@kDu@uFk@cLiHmqD",
+  "lublin główny|puławy": "q_xxHogjeCbi@}bAbEgK|C}KbAcFlAkIjAwMxBiw@h@_Kn@mGle@}`DrB{JlCiJ~]ccAtDeJzDiHjGcI~EoE~E}CpIcDfk@uNlDmAvDiBbDwBxDgD`CmCxFmIjEeJdCiHdOyf@pDwJpCoGlSo_@pa@ot@fG_I|WyYtIgIxIoFl^gPzF}DxGsG|F_IhFoJhQw`@~DeLpB{HrBeK~Gkf@|ByL`g@oiBlCeNbBeN|@_NZwOMmOgAe^?mQ`EgvA`EedAdOmeCbAwIlB_LbCwJzC{I~Mq]rCkGpFkJbG{HtHiH|qAedA|E{EhFaH|D_Hh{@o_BjbC_sEtCeGfCqG|fDkbJzCiJlB{HzA_IrAkJnsAykKnAiMr@kMXmM@{JMkI[iIa@cGy@kHwB_LmJg^gA{FiAeJe@wH_D}v@QoKCmQa@_N{@{KmFef@o@iJYkKAcGj@gkBYoMaAmM{Iwo@{FqZge@isAcLa]",
+  "lublin główny|nałęczów": "aafxHgnqfChFiuAzL}rBhAaOpBwNpDwOzC{I|Lo[tDmIhEsHbFcHlEyEjvAghA~FyFpEaGtE_Ih{@o_BjbC_sEtCeGfCqG|fDkbJtEgObDoPf]mkCxw@akGhAeMf@sJXmM@{JMkI[iIa@cGy@kHwB_LmJg^gA{FiAeJe@wH_D}v@QoKCmQa@_N{@{KmFef@o@iJYkKAcGj@gkBYoMaAmM{Iwo@{FqZge@isAcLa]"
  },
  "segmentColors": {
   "dęblin|puławy azoty": [
@@ -162,6 +164,18 @@
    ]
   ],
   "chełm|zawadówka": [
+   [
+    0,
+    0
+   ]
+  ],
+  "lublin główny|puławy": [
+   [
+    0,
+    0
+   ]
+  ],
+  "lublin główny|nałęczów": [
    [
     0,
     0
